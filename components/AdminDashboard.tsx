@@ -530,48 +530,48 @@ const AdminDashboard: React.FC<AdminDashboardProps> = ({
       {/* --- TABLE ANALYTICS MODAL --- */}
       {isTableModalOpen && (
         <div className="fixed inset-0 bg-[#0B1715]/50 z-50 flex items-center justify-center p-4">
-          <div className="bg-[#ffffff] rounded-2xl w-full max-w-6xl h-[90dvh] flex flex-col min-h-0 overflow-hidden shadow-2xl">
+          <div className="bg-[#D1FAE5] border border-[#A7F3D0] rounded-2xl w-full max-w-6xl h-[90dvh] flex flex-col min-h-0 overflow-hidden shadow-2xl">
             
             {/* STANDARDIZED HEADER */}
-            <div className="relative p-6 border-b border-[#e2e8f0] flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4 bg-[#ffffff] shrink-0">
+            <div className="relative p-6 border-b border-[#A7F3D0] flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4 bg-[#D1FAE5] shrink-0">
                <div className="pr-10 sm:pr-0">
-                  <h3 className="text-[24px] font-bold text-[#0f172a] tracking-tight">Table Insights</h3>
+                  <h3 className="text-[24px] font-bold text-[#0B1715] tracking-tight">Table Insights</h3>
                </div>
                <div className="flex gap-4 items-center">
-                  <input type="date" value={filterDate} onChange={(e) => setFilterDate(e.target.value)} max={todayYMD} className="w-full sm:w-auto h-10 px-4 border border-[#e2e8f0] focus:border-[#2563eb] rounded-lg text-[14px] font-medium outline-none"/>
+                  <input type="date" value={filterDate} onChange={(e) => setFilterDate(e.target.value)} max={todayYMD} className="w-full sm:w-auto h-10 px-4 bg-[#ECFDF5] border border-[#A7F3D0] text-[#0B1715] focus:border-[#06B6D4] rounded-lg text-[14px] font-medium outline-none"/>
                </div>
-               <button onClick={() => setIsTableModalOpen(false)} className="absolute top-6 right-6 sm:static shrink-0 w-10 h-10 bg-[#f1f5f9] rounded-full flex items-center justify-center text-[#0f172a] hover:bg-[#e2e8f0] transition-colors">
+               <button onClick={() => setIsTableModalOpen(false)} className="absolute top-6 right-6 sm:static shrink-0 w-10 h-10 bg-[#ECFDF5] border border-[#A7F3D0] rounded-full flex items-center justify-center text-[#0B1715] hover:bg-[#A7F3D0]/50 transition-colors">
                   <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" /></svg>
                </button>
             </div>
             
-            <div className="flex-1 min-h-0 overflow-y-auto p-6 bg-[#f1f5f9] pb-[calc(1.5rem+env(safe-area-inset-bottom))]">
+            <div className="flex-1 min-h-0 overflow-y-auto p-6 bg-[#ECFDF5] pb-[calc(1.5rem+env(safe-area-inset-bottom))]">
                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                   {tableAnalytics.stats.map(stat => (
-                      <div key={stat.tableId} className="bg-[#ffffff] rounded-xl p-6 border border-[#e2e8f0] flex flex-col">
+                      <div key={stat.tableId} className="bg-[#D1FAE5] rounded-xl p-6 border border-[#A7F3D0] flex flex-col">
                           <div className="flex justify-between items-start mb-6">
-                              <h4 className="text-[20px] font-bold text-[#0f172a]">Table {stat.tableId}</h4>
-                              <p className="text-[20px] font-bold text-[#0f172a]">{stat.totalItems} Items</p>
+                              <h4 className="text-[20px] font-bold text-[#0B1715]">Table {stat.tableId}</h4>
+                              <p className="text-[20px] font-bold text-[#0B1715]">{stat.totalItems} Items</p>
                           </div>
                           <div className="mb-6 space-y-2">
                               <div className="flex justify-between items-center">
-                                  <p className="text-[12px] font-medium text-[#475569] uppercase">Collected</p>
-                                  <p className="font-bold text-[16px] text-[#0f172a]">₹{stat.collectedRev}</p>
+                                  <p className="text-[12px] font-medium text-[#52746A] uppercase">Collected</p>
+                                  <p className="font-bold text-[16px] text-[#0B1715]">₹{stat.collectedRev}</p>
                               </div>
                               {filterDate === todayYMD && stat.liveRev > 0 && (
                                   <div className="flex justify-between items-center">
-                                      <p className="text-[12px] font-medium text-[#475569] uppercase">Pending</p>
-                                      <p className="font-bold text-[16px] text-[#0f172a]">₹{stat.liveRev}</p>
+                                      <p className="text-[12px] font-medium text-[#52746A] uppercase">Pending</p>
+                                      <p className="font-bold text-[16px] text-[#0B1715]">₹{stat.liveRev}</p>
                                   </div>
                               )}
                           </div>
                           <div className="flex-1">
-                              <p className="text-[12px] font-bold text-[#94a3b8] uppercase border-b border-[#e2e8f0] pb-2 mb-3">Itemized</p>
+                              <p className="text-[12px] font-bold text-[#52746A] uppercase border-b border-[#A7F3D0] pb-2 mb-3">Itemized</p>
                               <div className="flex flex-wrap gap-2">
                                   {Object.entries(stat.itemsMap).map(([itemName, qty]) => (
-                                      <div key={itemName} className="bg-[#f1f5f9] rounded px-2 py-1 flex items-center gap-2">
-                                          <span className="text-[12px] font-medium text-[#0f172a]">{itemName}</span>
-                                          <span className="text-[12px] font-bold text-[#475569]">x{qty}</span>
+                                      <div key={itemName} className="bg-[#ECFDF5] border border-[#A7F3D0] rounded px-2 py-1 flex items-center gap-2">
+                                          <span className="text-[12px] font-medium text-[#0B1715]">{itemName}</span>
+                                          <span className="text-[12px] font-bold text-[#52746A]">x{qty}</span>
                                       </div>
                                   ))}
                               </div>
