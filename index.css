@@ -1,0 +1,104 @@
+@import "tailwindcss";
+
+@theme {
+  --color-ep-canvas: #ECFDF5;
+  --color-ep-surface: #FFFFFF;
+  --color-ep-border: #D1EDE0;
+  --color-ep-emerald: #064E3B;
+  --color-ep-muted: #52746A;
+  --color-ep-obsidian: #0B1715;
+  --color-ep-charcoal: #172A25;
+  --color-ep-cyan: #06B6D4;
+  --color-ep-cyan-hover: #0891B2;
+  --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+}
+
+/* Eat & Park Design Tokens & PWA Safe Area Handling */
+:root {
+  --sat: env(safe-area-inset-top);
+  --sar: env(safe-area-inset-right);
+  --sab: env(safe-area-inset-bottom);
+  --sal: env(safe-area-inset-left);
+
+  --ep-bg: #ECFDF5;
+  --ep-surface: #FFFFFF;
+  --ep-border: #D1EDE0;
+  --ep-emerald: #064E3B;
+  --ep-muted: #52746A;
+  --ep-obsidian: #0B1715;
+  --ep-charcoal: #172A25;
+  --ep-cyan: #06B6D4;
+  --ep-cyan-hover: #0891B2;
+}
+
+/* Prevent unwanted pull-to-refresh on mobile devices running POS */
+@layer base {
+  html, body {
+    overscroll-behavior-y: none;
+    -webkit-tap-highlight-color: transparent;
+    font-family: var(--font-sans);
+    background-color: #ECFDF5;
+    color: #0B1715;
+  }
+}
+
+@utility no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@keyframes fade-in {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.animate-fade-in {
+  animation: fade-in 0.4s ease-out forwards;
+}
+
+@keyframes pop {
+  0% { transform: scale(0.8); }
+  50% { transform: scale(1.1); }
+  100% { transform: scale(1); }
+}
+.animate-pop {
+  animation: pop 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+}
+
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-5px); }
+  75% { transform: translateX(5px); }
+}
+.animate-shake {
+  animation: shake 0.2s ease-in-out infinite;
+}
+
+/* 80mm Thermal Receipt Print Styles */
+@media print {
+  body * {
+    visibility: hidden;
+  }
+  #thermal-receipt-printable, #thermal-receipt-printable * {
+    visibility: visible;
+  }
+  #thermal-receipt-printable {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 76mm !important;
+    max-width: 80mm !important;
+    margin: 0 !important;
+    padding: 2mm !important;
+    font-family: 'Courier New', Courier, monospace !important;
+    color: #000000 !important;
+    background: #ffffff !important;
+    box-shadow: none !important;
+  }
+  @page {
+    size: 80mm auto;
+    margin: 0;
+  }
+}
