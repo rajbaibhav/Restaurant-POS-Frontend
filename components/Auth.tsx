@@ -62,12 +62,12 @@ const Auth: React.FC<AuthProps> = ({ onLogin }) => {
   };
 
   return (
-    <div className="min-h-[100dvh] bg-[#ffffff] flex flex-col items-center justify-center p-6 font-sans">
-      <div className="w-full max-w-sm">
+    <div className="min-h-[100dvh] bg-[#ECFDF5] flex flex-col items-center justify-center p-6 font-sans">
+      <div className="w-full max-w-sm bg-[#FFFFFF] border border-[#D1EDE0] rounded-2xl p-6 sm:p-8 shadow-sm">
         
         <div className="mb-10 text-center">
-          <h1 className="text-[32px] font-bold text-[#0f172a] tracking-tight leading-tight">Eat & Park</h1>
-          <p className="text-[#475569] text-[16px] font-medium mt-2">Sign in to your terminal</p>
+          <h1 className="text-[32px] font-bold text-[#0B1715] tracking-tight leading-tight">Eat & Park</h1>
+          <p className="text-[#52746A] text-[16px] font-medium mt-2">Sign in to your terminal</p>
         </div>
 
 
@@ -76,14 +76,14 @@ const Auth: React.FC<AuthProps> = ({ onLogin }) => {
           <button
             type="button"
             onClick={() => { setMode('login'); setError(''); setInfo(''); }}
-            className={`px-5 py-3 rounded-full font-semibold transition ${mode === 'login' ? 'bg-[#253b80] text-white' : 'bg-[#f1f5f9] text-[#475569]'}`}
+            className={`px-5 py-3 rounded-full font-semibold transition ${mode === 'login' ? 'bg-[#0B1715] text-[#FFFFFF]' : 'bg-[#ECFDF5] text-[#52746A] border border-[#D1EDE0]'}`}
           >
             Login
           </button>
           <button
             type="button"
             onClick={() => { setMode('register'); setError(''); setInfo(''); }}
-            className={`px-5 py-3 rounded-full font-semibold transition ${mode === 'register' ? 'bg-[#253b80] text-white' : 'bg-[#f1f5f9] text-[#475569]'}`}
+            className={`px-5 py-3 rounded-full font-semibold transition ${mode === 'register' ? 'bg-[#0B1715] text-[#FFFFFF]' : 'bg-[#ECFDF5] text-[#52746A] border border-[#D1EDE0]'}`}
           >
             Register
           </button>
@@ -99,7 +99,7 @@ const Auth: React.FC<AuthProps> = ({ onLogin }) => {
                 placeholder="Your Name"
                 required
                 disabled={isProcessing}
-                className="w-full h-14 bg-[#ffffff] border border-[#cbd5e1] rounded-lg px-4 text-[16px] text-[#0f172a] placeholder-[#94a3b8] focus:outline-none focus:ring-1 focus:ring-[#2563eb] transition-shadow disabled:opacity-50"
+                className="w-full h-14 bg-[#FFFFFF] border border-[#D1EDE0] rounded-lg px-4 text-[16px] text-[#0B1715] placeholder-[#52746A]/60 focus:outline-none focus:border-[#06B6D4] focus:ring-1 focus:ring-[#06B6D4] transition-shadow disabled:opacity-50"
               />
             </div>
 
@@ -111,25 +111,25 @@ const Auth: React.FC<AuthProps> = ({ onLogin }) => {
                 placeholder="PIN"
                 required
                 disabled={isProcessing}
-                className="w-full h-14 bg-[#ffffff] border border-[#cbd5e1] rounded-lg px-4 text-[16px] text-[#0f172a] placeholder-[#94a3b8] focus:outline-none focus:ring-1 focus:ring-[#2563eb] transition-shadow disabled:opacity-50"
+                className="w-full h-14 bg-[#FFFFFF] border border-[#D1EDE0] rounded-lg px-4 text-[16px] text-[#0B1715] placeholder-[#52746A]/60 focus:outline-none focus:border-[#06B6D4] focus:ring-1 focus:ring-[#06B6D4] transition-shadow disabled:opacity-50"
               />
             </div>
 
-            {error && <p className="text-[#d14343] text-[14px] font-medium bg-[#fef2f2] p-3 rounded-lg border border-[#fecaca]">{error}</p>}
-            {info && <p className="text-[#0f172a] text-[14px] font-medium bg-[#f1f5f9] p-3 rounded-lg border border-[#e2e8f0]">{info}</p>}
+            {error && <p className="text-[#991B1B] text-[14px] font-medium bg-[#FEF2F2] p-3 rounded-lg border border-[#FECACA]">{error}</p>}
+            {info && <p className="text-[#064E3B] text-[14px] font-medium bg-[#ECFDF5] p-3 rounded-lg border border-[#A7F3D0]">{info}</p>}
           </div>
 
           <button
             type="submit"
             disabled={isProcessing || !name || !pin}
-            className="w-full h-14 bg-[#253b80] hover:bg-[#0093d5] disabled:opacity-50 text-[#ffffff] rounded-full font-bold text-[16px] transition-colors flex items-center justify-center"
+            className="w-full h-14 bg-[#06B6D4] hover:bg-[#0891B2] disabled:opacity-50 text-[#0B1715] rounded-full font-bold text-[16px] transition-colors flex items-center justify-center"
           >
             {isProcessing ? 'Processing...' : mode === 'login' ? 'Continue' : 'Create account'}
           </button>
         </form>
 
         <div className="text-center mt-6">
-          <p className="text-[#475569] text-[14px]">
+          <p className="text-[#52746A] text-[14px]">
             {mode === 'login'
               ? 'Need an account?'
               : 'Already have an account?'}
@@ -140,19 +140,19 @@ const Auth: React.FC<AuthProps> = ({ onLogin }) => {
                 setError('');
                 setInfo('');
               }}
-              className="ml-2 text-[#253b80] font-semibold hover:text-[#0093d5]"
+              className="ml-2 text-[#064E3B] font-semibold hover:text-[#0891B2]"
             >
               {mode === 'login' ? 'Register' : 'Login'}
             </button>
           </p>
           {mode === 'register' && (
-            <p className="text-[#64748b] text-[12px] mt-2">
+            <p className="text-[#52746A] text-[12px] mt-2">
               First registered user becomes an admin. Subsequent registrations are sent for admin approval.
             </p>
           )}
         </div>
 
-        <p className="text-center text-[12px] text-[#94a3b8] mt-10">
+        <p className="text-center text-[12px] text-[#52746A] mt-10">
           Secure terminal access for authorized personnel only.
         </p>
       </div>
