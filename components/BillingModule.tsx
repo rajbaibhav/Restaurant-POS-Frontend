@@ -190,27 +190,27 @@ const BillingModule: React.FC<BillingModuleProps> = ({ table, onFinalize, onBack
     return (
       <div 
         ref={containerRef}
-        className={`relative h-16 bg-[#f1f5f9] rounded-full overflow-hidden flex items-center p-1 transition-opacity ${disabled ? 'opacity-50' : 'opacity-100'}`}
+        className={`relative h-16 bg-[#ECFDF5] border border-[#A7F3D0] rounded-full overflow-hidden flex items-center p-1 transition-opacity ${disabled ? 'opacity-50' : 'opacity-100'}`}
       >
         <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-          <span className="text-[12px] font-bold uppercase tracking-widest text-[#475569]">
+          <span className="text-[12px] font-bold uppercase tracking-widest text-[#52746A]">
             Slide to Settle
           </span>
         </div>
         <div 
-          className="absolute inset-0 bg-[#e2e8f0] transition-transform duration-300 pointer-events-none"
+          className="absolute inset-0 bg-[#A7F3D0]/60 transition-transform duration-300 pointer-events-none"
           style={{ transform: `translateX(${sliderPos > 0 ? sliderPos - 100 : -100}%)` }}
         ></div>
         <div 
           onMouseDown={handleStart}
           onTouchStart={handleStart}
-          className="relative z-10 w-14 h-14 bg-[#253b80] rounded-full shadow-[0_4px_12px_rgba(0,0,0,0.16)] flex items-center justify-center cursor-grab active:cursor-grabbing transition-transform duration-75 ease-out"
+          className="relative z-10 w-14 h-14 bg-[#06B6D4] hover:bg-[#0891B2] rounded-full shadow-[0_4px_12px_rgba(0,0,0,0.16)] flex items-center justify-center cursor-grab active:cursor-grabbing transition-transform duration-75 ease-out"
           style={{ transform: `translateX(${sliderPos}px)` }}
         >
           {disabled ? (
-            <svg className="animate-spin h-5 w-5 text-[#ffffff]" fill="none" viewBox="0 0 24 24"><circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle><path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
+            <svg className="animate-spin h-5 w-5 text-[#0B1715]" fill="none" viewBox="0 0 24 24"><circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle><path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
           ) : (
-            <svg className="w-5 h-5 text-[#ffffff]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M13 7l5 5m0 0l-5 5m5-5H6" /></svg>
+            <svg className="w-5 h-5 text-[#0B1715]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M13 7l5 5m0 0l-5 5m5-5H6" /></svg>
           )}
         </div>
       </div>
@@ -223,20 +223,20 @@ const BillingModule: React.FC<BillingModuleProps> = ({ table, onFinalize, onBack
         
         {/* Left Column: Bill Summary */}
         <div className="flex-1 flex flex-col min-h-0">
-          <div className="bg-[#ffffff] rounded-2xl shadow-[0_4px_16px_rgba(0,0,0,0.06)] border border-[#e2e8f0] flex flex-col overflow-hidden h-full">
+          <div className="bg-[#D1FAE5] rounded-2xl shadow-[0_4px_16px_rgba(0,0,0,0.06)] border border-[#A7F3D0] flex flex-col overflow-hidden h-full">
             
-            <div className="p-6 sm:p-8 border-b border-[#f1f5f9] shrink-0">
+            <div className="p-6 sm:p-8 border-b border-[#A7F3D0] shrink-0">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-4">
                   <button 
                     onClick={onBack} 
-                    className="w-10 h-10 bg-[#f1f5f9] hover:bg-[#e2e8f0] rounded-full flex items-center justify-center text-[#0f172a] transition-colors shrink-0 lg:hidden"
+                    className="w-10 h-10 bg-[#ECFDF5] hover:bg-[#A7F3D0]/50 border border-[#A7F3D0] rounded-full flex items-center justify-center text-[#0B1715] transition-colors shrink-0 lg:hidden"
                   >
                     <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" /></svg>
                   </button>
                   <div>
-                    <h3 className="text-[24px] font-bold text-[#0f172a] tracking-tight leading-none mb-1">Final Bill</h3>
-                    <p className="text-[12px] font-medium text-[#475569] uppercase tracking-wide">Table #{table.id} • GST Inclusive</p>
+                    <h3 className="text-[24px] font-bold text-[#0B1715] tracking-tight leading-none mb-1">Final Bill</h3>
+                    <p className="text-[12px] font-medium text-[#52746A] uppercase tracking-wide">Table #{table.id} • GST Inclusive</p>
                   </div>
                 </div>
 
@@ -245,16 +245,16 @@ const BillingModule: React.FC<BillingModuleProps> = ({ table, onFinalize, onBack
                   onClick={() => setIsBluetoothModalOpen(true)}
                   className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-[12px] font-medium border transition-colors ${
                     printerState.isConnected
-                      ? 'bg-[#ecfdf5] text-[#065f46] border-[#a7f3d0] hover:bg-[#d1fae5]'
-                      : 'bg-[#f8fafc] text-[#475569] border-[#e2e8f0] hover:bg-[#f1f5f9]'
+                      ? 'bg-[#ECFDF5] text-[#064E3B] border-[#6EE7B7] hover:bg-[#A7F3D0]/40'
+                      : 'bg-[#ECFDF5] text-[#52746A] border-[#A7F3D0] hover:bg-[#A7F3D0]/30'
                   }`}
                   title="Configure Bluetooth Thermal Printer"
                 >
-                  <svg className={`w-3.5 h-3.5 ${printerState.isConnected ? 'text-[#059669]' : 'text-[#64748b]'}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <svg className={`w-3.5 h-3.5 ${printerState.isConnected ? 'text-[#064E3B]' : 'text-[#52746A]'}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M7 7l10 10-5 5V2l5 5L7 17" />
                   </svg>
                   <span>{printerState.isConnected ? printerState.deviceName || 'Thermal' : 'Bluetooth Printer'}</span>
-                  <span className={`w-2 h-2 rounded-full ${printerState.isConnected ? 'bg-[#10b981] animate-pulse' : 'bg-[#94a3b8]'}`}></span>
+                  <span className={`w-2 h-2 rounded-full ${printerState.isConnected ? 'bg-[#06B6D4] animate-pulse' : 'bg-[#52746A]'}`}></span>
                 </button>
               </div>
             </div>
@@ -265,44 +265,44 @@ const BillingModule: React.FC<BillingModuleProps> = ({ table, onFinalize, onBack
                 return (
                   <div key={item.menuItemId} className="flex justify-between items-start gap-4">
                     <div className="flex-1">
-                      <p className="font-bold text-[#0f172a] text-[16px] leading-tight">{menuInfo?.name}</p>
-                      <p className="text-[14px] text-[#475569] mt-1">{item.quantity} × ₹{menuInfo?.price}</p>
+                      <p className="font-bold text-[#0B1715] text-[16px] leading-tight">{menuInfo?.name}</p>
+                      <p className="text-[14px] text-[#52746A] mt-1">{item.quantity} × ₹{menuInfo?.price}</p>
                     </div>
-                    <span className="font-bold text-[#0f172a] text-[16px]">₹{(menuInfo?.price || 0) * item.quantity}</span>
+                    <span className="font-bold text-[#0B1715] text-[16px]">₹{(menuInfo?.price || 0) * item.quantity}</span>
                   </div>
                 );
               })}
             </div>
 
-            <div className="p-6 sm:p-8 bg-[#f1f5f9] border-t border-[#e2e8f0] shrink-0 flex justify-between items-end">
-              <span className="text-[14px] font-bold text-[#475569] uppercase tracking-wide">Total Payable</span>
-              <span className="text-[40px] font-bold text-[#0f172a] tracking-tighter leading-none">₹{Math.round(total)}</span>
+            <div className="p-6 sm:p-8 bg-[#ECFDF5] border-t border-[#A7F3D0] shrink-0 flex justify-between items-end">
+              <span className="text-[14px] font-bold text-[#52746A] uppercase tracking-wide">Total Payable</span>
+              <span className="text-[40px] font-bold text-[#0B1715] tracking-tighter leading-none">₹{Math.round(total)}</span>
             </div>
           </div>
         </div>
 
         {/* Right Column: Checkout Controls */}
         <div className="w-full lg:w-[400px] flex flex-col shrink-0">
-          <div className="bg-[#ffffff] rounded-2xl p-6 sm:p-8 shadow-[0_4px_16px_rgba(0,0,0,0.06)] border border-[#e2e8f0] flex flex-col">
+          <div className="bg-[#D1FAE5] rounded-2xl p-6 sm:p-8 shadow-[0_4px_16px_rgba(0,0,0,0.06)] border border-[#A7F3D0] flex flex-col">
             
             <div className="flex justify-between items-center mb-6">
-              <h3 className="text-[20px] font-bold text-[#0f172a]">Finalize Order</h3>
-              <button onClick={onBack} className="hidden lg:flex w-10 h-10 bg-[#f1f5f9] hover:bg-[#e2e8f0] rounded-full items-center justify-center text-[#0f172a] transition-colors">
+              <h3 className="text-[20px] font-bold text-[#0B1715]">Finalize Order</h3>
+              <button onClick={onBack} className="hidden lg:flex w-10 h-10 bg-[#ECFDF5] hover:bg-[#A7F3D0]/50 border border-[#A7F3D0] rounded-full items-center justify-center text-[#0B1715] transition-colors">
                 <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" /></svg>
               </button>
             </div>
 
-            <p className="text-[12px] font-bold text-[#94a3b8] uppercase tracking-wide mb-3">Payment Method</p>
+            <p className="text-[12px] font-bold text-[#52746A] uppercase tracking-wide mb-3">Payment Method</p>
             
             <div className="flex gap-2 mb-6">
               {(['Cash', 'Card', 'UPI'] as const).map(method => (
                 <button
                   key={method}
                   onClick={() => setPaymentMethod(method)}
-                  className={`flex-1 py-3 rounded-full text-[14px] font-medium transition-colors border border-transparent ${
+                  className={`flex-1 py-3 rounded-full text-[14px] font-medium transition-colors border ${
                     paymentMethod === method 
-                    ? 'bg-[#253b80] text-[#ffffff]' 
-                    : 'bg-[#f1f5f9] text-[#0f172a] hover:bg-[#e2e8f0] border-[#e2e8f0]'
+                    ? 'bg-[#0B1715] text-[#ECFDF5] border-transparent' 
+                    : 'bg-[#ECFDF5] text-[#0B1715] hover:bg-[#A7F3D0]/50 border-[#6EE7B7]'
                   }`}
                 >
                   {method}
@@ -316,16 +316,16 @@ const BillingModule: React.FC<BillingModuleProps> = ({ table, onFinalize, onBack
               <button 
                 onClick={printerState.isConnected ? handleQuickBluetoothPrint : () => setIsReceiptModalOpen(true)}
                 disabled={isSettling || isDirectPrinting}
-                className="w-full h-14 bg-[#253b80] hover:bg-[#1e2f66] disabled:opacity-50 text-[#ffffff] rounded-full font-bold text-[16px] transition-all flex items-center justify-center gap-2.5 shadow-md"
+                className="w-full h-14 bg-[#06B6D4] hover:bg-[#0891B2] disabled:opacity-50 text-[#0B1715] rounded-full font-bold text-[16px] transition-all flex items-center justify-center gap-2.5 shadow-md"
               >
                 {isDirectPrinting ? (
                   <>
-                    <svg className="animate-spin h-5 w-5 text-white" fill="none" viewBox="0 0 24 24"><circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle><path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
+                    <svg className="animate-spin h-5 w-5 text-[#0B1715]" fill="none" viewBox="0 0 24 24"><circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle><path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
                     Printing Receipt...
                   </>
                 ) : (
                   <>
-                    <svg className="w-5 h-5 text-blue-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <svg className="w-5 h-5 text-[#0B1715]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
                     </svg>
                     {printerState.isConnected ? 'Print Bluetooth Receipt (80mm)' : 'Print Receipt & Options'}
@@ -338,9 +338,9 @@ const BillingModule: React.FC<BillingModuleProps> = ({ table, onFinalize, onBack
                 <button
                   onClick={() => setIsReceiptModalOpen(true)}
                   disabled={isSettling}
-                  className="py-2.5 px-3 bg-[#f8fafc] hover:bg-[#f1f5f9] border border-[#e2e8f0] text-[#0f172a] rounded-full font-medium text-[13px] transition-colors flex items-center justify-center gap-1.5"
+                  className="py-2.5 px-3 bg-[#ECFDF5] hover:bg-[#A7F3D0]/50 border border-[#6EE7B7] text-[#0B1715] rounded-full font-medium text-[13px] transition-colors flex items-center justify-center gap-1.5"
                 >
-                  <svg className="w-4 h-4 text-[#64748b]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <svg className="w-4 h-4 text-[#064E3B]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
                   </svg>
@@ -350,17 +350,17 @@ const BillingModule: React.FC<BillingModuleProps> = ({ table, onFinalize, onBack
                 <button
                   onClick={handlePrintPDF}
                   disabled={isSettling}
-                  className="py-2.5 px-3 bg-[#f8fafc] hover:bg-[#f1f5f9] border border-[#e2e8f0] text-[#0f172a] rounded-full font-medium text-[13px] transition-colors flex items-center justify-center gap-1.5"
+                  className="py-2.5 px-3 bg-[#ECFDF5] hover:bg-[#A7F3D0]/50 border border-[#6EE7B7] text-[#0B1715] rounded-full font-medium text-[13px] transition-colors flex items-center justify-center gap-1.5"
                 >
-                  <svg className="w-4 h-4 text-[#64748b]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <svg className="w-4 h-4 text-[#064E3B]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
                   </svg>
                   Save PDF
                 </button>
               </div>
 
-              <div className="p-3 bg-[#f1f5f9] rounded-xl text-center">
-                <p className="text-[12px] text-[#475569] font-medium">
+              <div className="p-3 bg-[#ECFDF5] border border-[#A7F3D0] rounded-xl text-center">
+                <p className="text-[12px] text-[#52746A] font-medium">
                   Completing payment will clear Table {table.id} and archive the receipt.
                 </p>
               </div>
@@ -374,8 +374,8 @@ const BillingModule: React.FC<BillingModuleProps> = ({ table, onFinalize, onBack
 
       {/* Floating Feedback Toast */}
       {toastMessage && (
-        <div className="fixed bottom-6 right-6 z-50 bg-[#0f172a] text-[#ffffff] px-5 py-3 rounded-2xl shadow-xl flex items-center gap-3 animate-fade-in border border-[#334155] text-[14px]">
-          <span className="w-2.5 h-2.5 rounded-full bg-[#10b981]"></span>
+        <div className="fixed bottom-6 right-6 z-50 bg-[#0B1715] text-[#ECFDF5] px-5 py-3 rounded-2xl shadow-xl flex items-center gap-3 animate-fade-in border border-[#172A25] text-[14px]">
+          <span className="w-2.5 h-2.5 rounded-full bg-[#06B6D4]"></span>
           <span>{toastMessage}</span>
         </div>
       )}
