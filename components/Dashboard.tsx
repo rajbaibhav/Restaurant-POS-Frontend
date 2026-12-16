@@ -13,24 +13,24 @@ const Dashboard: React.FC<DashboardProps> = ({ tables, onTableClick, menuItems }
     switch (status) {
       case TableStatus.AVAILABLE:
         return {
-          badgeBg: 'bg-[#f1f5f9]',
-          badgeText: 'text-[#475569]',
+          badgeBg: 'bg-[#ECFDF5] border border-[#6EE7B7]',
+          badgeText: 'text-[#064E3B]',
           label: 'Empty',
         };
       case TableStatus.OCCUPIED:
         return {
-          badgeBg: 'bg-[#253b80]',
-          badgeText: 'text-[#ffffff]',
+          badgeBg: 'bg-[#064E3B]',
+          badgeText: 'text-[#ECFDF5]',
           label: 'Dining',
         };
       case TableStatus.PENDING_PAYMENT:
         return {
-          badgeBg: 'bg-[#e2e8f0]',
-          badgeText: 'text-[#0f172a]',
+          badgeBg: 'bg-[#FEF3C7] border border-[#FDE68A]',
+          badgeText: 'text-[#92400E]',
           label: 'Pending',
         };
       default:
-        return { badgeBg: 'bg-[#f1f5f9]', badgeText: 'text-[#475569]', label: 'Reserved' };
+        return { badgeBg: 'bg-[#172A25]', badgeText: 'text-[#ECFDF5]', label: 'Reserved' };
     }
   };
 
@@ -45,8 +45,8 @@ const Dashboard: React.FC<DashboardProps> = ({ tables, onTableClick, menuItems }
     <div className="h-full flex flex-col pb-4 lg:pb-0">
       
       <div className="mb-4 sm:mb-6 shrink-0">
-        <h2 className="text-[24px] sm:text-[28px] font-bold text-[#0f172a] tracking-tight leading-none">Floor Plan</h2>
-        <p className="text-[12px] sm:text-[14px] text-[#475569] mt-1">Manage tables and active orders.</p>
+        <h2 className="text-[24px] sm:text-[28px] font-bold text-[#0B1715] tracking-tight leading-none">Floor Plan</h2>
+        <p className="text-[12px] sm:text-[14px] text-[#52746A] mt-1">Manage tables and active orders.</p>
       </div>
 
       <div className="grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4 flex-1 min-h-0">
@@ -58,10 +58,10 @@ const Dashboard: React.FC<DashboardProps> = ({ tables, onTableClick, menuItems }
           return (
             <div
               key={table.id}
-              className="bg-[#ffffff] rounded-xl border border-[#e2e8f0] shadow-[0_2px_8px_rgba(0,0,0,0.04)] hover:shadow-[0_4px_16px_rgba(0,0,0,0.12)] transition-shadow p-3 sm:p-4 flex flex-col h-full"
+              className="bg-[#D1FAE5] rounded-xl border border-[#A7F3D0] shadow-[0_2px_8px_rgba(0,0,0,0.04)] hover:shadow-[0_4px_16px_rgba(0,0,0,0.12)] transition-shadow p-3 sm:p-4 flex flex-col h-full"
             >
               <div className="flex justify-between items-start mb-2">
-                <span className="text-[18px] sm:text-[20px] font-bold text-[#0f172a] leading-none">T{table.id}</span>
+                <span className="text-[18px] sm:text-[20px] font-bold text-[#0B1715] leading-none">T{table.id}</span>
                 <span className={`text-[10px] sm:text-[11px] font-bold px-2 py-1 rounded-full uppercase tracking-wide ${config.badgeBg} ${config.badgeText}`}>
                   {config.label}
                 </span>
@@ -69,11 +69,11 @@ const Dashboard: React.FC<DashboardProps> = ({ tables, onTableClick, menuItems }
               
               <div className="flex-1 flex flex-col justify-center my-2">
                   {table.status === TableStatus.AVAILABLE ? (
-                    <p className="text-[12px] text-[#94a3b8] font-medium leading-tight">Ready for guests</p>
+                    <p className="text-[12px] text-[#52746A] font-medium leading-tight">Ready for guests</p>
                   ) : (
                     <div>
-                      <p className="text-[20px] sm:text-[24px] font-bold text-[#0f172a] leading-none mb-1">₹{total}</p>
-                      <p className="text-[11px] sm:text-[12px] font-medium text-[#475569]">{itemsCount} items</p>
+                      <p className="text-[20px] sm:text-[24px] font-bold text-[#0B1715] leading-none mb-1">₹{total}</p>
+                      <p className="text-[11px] sm:text-[12px] font-medium text-[#52746A]">{itemsCount} items</p>
                     </div>
                   )}
               </div>
@@ -82,7 +82,7 @@ const Dashboard: React.FC<DashboardProps> = ({ tables, onTableClick, menuItems }
                  {table.status === TableStatus.AVAILABLE ? (
                    <button 
                      onClick={() => onTableClick(table.id, 'order')}
-                     className="w-full bg-[#253b80] hover:bg-[#0093d5] text-[#ffffff] h-9 sm:h-10 rounded-full font-medium text-[12px] sm:text-[13px] transition-colors"
+                     className="w-full bg-[#0B1715] hover:bg-[#172A25] text-[#ECFDF5] h-9 sm:h-10 rounded-full font-medium text-[12px] sm:text-[13px] transition-colors"
                    >
                      Open Order
                    </button>
@@ -90,13 +90,13 @@ const Dashboard: React.FC<DashboardProps> = ({ tables, onTableClick, menuItems }
                    <>
                      <button 
                        onClick={() => onTableClick(table.id, 'order')}
-                       className="flex-1 bg-[#f1f5f9] hover:bg-[#e2e8f0] text-[#0f172a] h-9 sm:h-10 rounded-full font-medium text-[12px] sm:text-[13px] transition-colors"
+                       className="flex-1 bg-[#ECFDF5] hover:bg-[#A7F3D0]/50 border border-[#6EE7B7] text-[#0B1715] h-9 sm:h-10 rounded-full font-medium text-[12px] sm:text-[13px] transition-colors"
                      >
                        Add
                      </button>
                      <button 
                        onClick={() => onTableClick(table.id, 'bill')}
-                       className="flex-1 bg-[#253b80] hover:bg-[#0093d5] text-[#ffffff] h-9 sm:h-10 rounded-full font-medium text-[12px] sm:text-[13px] transition-colors"
+                       className="flex-1 bg-[#0B1715] hover:bg-[#172A25] text-[#ECFDF5] h-9 sm:h-10 rounded-full font-medium text-[12px] sm:text-[13px] transition-colors"
                      >
                        Pay
                      </button>
