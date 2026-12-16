@@ -157,8 +157,8 @@ const SalesHistory: React.FC<SalesHistoryProps> = ({ transactions, menuItems }) 
       
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-end gap-4 shrink-0">
         <div>
-          <h2 className="text-[32px] font-bold text-[#0f172a] tracking-tight leading-none">Bill Registry</h2>
-          <p className="text-[14px] text-[#475569] mt-2">
+          <h2 className="text-[32px] font-bold text-[#0B1715] tracking-tight leading-none">Bill Registry</h2>
+          <p className="text-[14px] text-[#52746A] mt-2">
             Today — {formatDisplayDate(registryDate)} • Daily summary of finalized settlements (GST Inclusive).
           </p>
         </div>
@@ -168,12 +168,12 @@ const SalesHistory: React.FC<SalesHistoryProps> = ({ transactions, menuItems }) 
           disabled={todayTransactions.length === 0 || isExporting}
           className={`w-full sm:w-auto flex items-center justify-center gap-2 px-5 py-3 rounded-full font-medium text-[14px] transition-colors shrink-0 ${
             todayTransactions.length === 0 
-            ? 'bg-[#f1f5f9] text-[#94a3b8] cursor-not-allowed' 
-            : 'bg-[#253b80] hover:bg-[#0093d5] text-[#ffffff] active:scale-95 shadow-[0_4px_16px_rgba(0,0,0,0.16)]'
+            ? 'bg-[#D1FAE5] text-[#52746A] border border-[#A7F3D0] cursor-not-allowed' 
+            : 'bg-[#06B6D4] hover:bg-[#0891B2] text-[#0B1715] active:scale-95 shadow-[0_4px_16px_rgba(0,0,0,0.16)]'
           }`}
         >
           {isExporting ? (
-            <svg className="animate-spin h-4 w-4 text-[#ffffff]" fill="none" viewBox="0 0 24 24">
+            <svg className="animate-spin h-4 w-4 text-[#0B1715]" fill="none" viewBox="0 0 24 24">
               <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
               <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
             </svg>
@@ -187,56 +187,56 @@ const SalesHistory: React.FC<SalesHistoryProps> = ({ transactions, menuItems }) 
       </div>
       
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 shrink-0">
-        <div className="bg-[#ffffff] p-5 rounded-xl border border-[#e2e8f0] shadow-[0_4px_16px_rgba(0,0,0,0.04)]">
-          <p className="text-[12px] font-bold text-[#94a3b8] uppercase tracking-wide mb-1">Total Paid</p>
-          <p className="text-[24px] font-bold text-[#0f172a] tracking-tight leading-none">{totalPaymentsDone} Bills</p>
+        <div className="bg-[#D1FAE5] p-5 rounded-xl border border-[#A7F3D0] shadow-[0_4px_16px_rgba(0,0,0,0.04)]">
+          <p className="text-[12px] font-bold text-[#52746A] uppercase tracking-wide mb-1">Total Paid</p>
+          <p className="text-[24px] font-bold text-[#0B1715] tracking-tight leading-none">{totalPaymentsDone} Bills</p>
         </div>
-        <div className="bg-[#ffffff] p-5 rounded-xl border border-[#e2e8f0] shadow-[0_4px_16px_rgba(0,0,0,0.04)]">
-          <p className="text-[12px] font-bold text-[#94a3b8] uppercase tracking-wide mb-1">Daily Revenue (Incl.)</p>
-          <p className="text-[24px] font-bold text-[#0f172a] tracking-tight leading-none">₹{Math.round(totalRevenue)}</p>
+        <div className="bg-[#D1FAE5] p-5 rounded-xl border border-[#A7F3D0] shadow-[0_4px_16px_rgba(0,0,0,0.04)]">
+          <p className="text-[12px] font-bold text-[#52746A] uppercase tracking-wide mb-1">Daily Revenue (Incl.)</p>
+          <p className="text-[24px] font-bold text-[#0B1715] tracking-tight leading-none">₹{Math.round(totalRevenue)}</p>
         </div>
-        <div className="bg-[#253b80] p-5 rounded-xl shadow-[0_4px_16px_rgba(0,0,0,0.12)]">
-          <p className="text-[12px] font-bold text-[#f1f5f9] uppercase tracking-wide mb-1">Items Served</p>
-          <p className="text-[24px] font-bold text-[#ffffff] tracking-tight leading-none">{totalItemsServed} Dishes</p>
+        <div className="bg-[#064E3B] border border-[#047857] p-5 rounded-xl shadow-[0_4px_16px_rgba(0,0,0,0.12)]">
+          <p className="text-[12px] font-bold text-[#A7F3D0] uppercase tracking-wide mb-1">Items Served</p>
+          <p className="text-[24px] font-bold text-[#ECFDF5] tracking-tight leading-none">{totalItemsServed} Dishes</p>
         </div>
       </div>
 
       <div>
         {todayTransactions.length === 0 ? (
-          <div className="bg-[#ffffff] rounded-xl p-16 flex flex-col items-center justify-center border border-[#e2e8f0] text-center">
-              <div className="w-16 h-16 bg-[#f1f5f9] rounded-full flex items-center justify-center mb-4 text-[#94a3b8]">
+          <div className="bg-[#D1FAE5] rounded-xl p-16 flex flex-col items-center justify-center border border-[#A7F3D0] text-center">
+              <div className="w-16 h-16 bg-[#ECFDF5] border border-[#A7F3D0] rounded-full flex items-center justify-center mb-4 text-[#064E3B]">
                   <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
                   </svg>
               </div>
-              <h3 className="text-[18px] font-bold text-[#0f172a]">No bills today</h3>
-              <p className="text-[#475569] text-[14px] mt-1">Today&apos;s settlements will appear here after checkout.</p>
+              <h3 className="text-[18px] font-bold text-[#0B1715]">No bills today</h3>
+              <p className="text-[#52746A] text-[14px] mt-1">Today&apos;s settlements will appear here after checkout.</p>
           </div>
         ) : (
           <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
             {[...todayTransactions].reverse().map((tx) => (
-              <div key={tx.id} className="bg-[#ffffff] rounded-xl border border-[#e2e8f0] p-5 shadow-[0_4px_16px_rgba(0,0,0,0.04)] hover:shadow-[0_4px_16px_rgba(0,0,0,0.08)] transition-shadow flex flex-col gap-4">
+              <div key={tx.id} className="bg-[#D1FAE5] rounded-xl border border-[#A7F3D0] p-5 shadow-[0_4px_16px_rgba(0,0,0,0.04)] hover:shadow-[0_4px_16px_rgba(0,0,0,0.08)] transition-shadow flex flex-col gap-4">
                 
                 <div className="flex justify-between items-start gap-4">
                   <div className="flex-1">
-                      <p className="text-[12px] font-bold text-[#94a3b8] uppercase tracking-wide">INV #{tx.id}</p>
-                      <h4 className="text-[18px] font-bold text-[#0f172a] tracking-tight mt-1">Table {tx.tableId} Settlement</h4>
+                      <p className="text-[12px] font-bold text-[#52746A] uppercase tracking-wide">INV #{tx.id}</p>
+                      <h4 className="text-[18px] font-bold text-[#0B1715] tracking-tight mt-1">Table {tx.tableId} Settlement</h4>
                   </div>
                   <div className="text-right shrink-0">
-                      <span className="bg-[#f1f5f9] text-[#0f172a] text-[12px] font-bold px-3 py-1 rounded-full uppercase">
+                      <span className="bg-[#064E3B] text-[#ECFDF5] text-[12px] font-bold px-3 py-1 rounded-full uppercase">
                           {tx.paymentMethod}
                       </span>
-                      <p className="text-[12px] font-medium text-[#475569] mt-2">{tx.timestamp.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}</p>
+                      <p className="text-[12px] font-medium text-[#52746A] mt-2">{tx.timestamp.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}</p>
                   </div>
                 </div>
 
-                <div className="flex flex-wrap gap-2 py-4 border-y border-[#f1f5f9]">
+                <div className="flex flex-wrap gap-2 py-4 border-y border-[#A7F3D0]">
                   {tx.items.map((item, idx) => {
                       const menu = menuItems.find(m => m.id === item.menuItemId);
                       return (
-                          <div key={idx} className="flex items-center gap-1.5 bg-[#f1f5f9] px-2.5 py-1 rounded text-[12px]">
-                              <span className="text-[#0f172a] font-bold">{item.quantity}x</span>
-                              <span className="text-[#475569] font-medium truncate max-w-[120px]">{menu?.name}</span>
+                          <div key={idx} className="flex items-center gap-1.5 bg-[#ECFDF5] border border-[#A7F3D0] px-2.5 py-1 rounded text-[12px]">
+                              <span className="text-[#0B1715] font-bold">{item.quantity}x</span>
+                              <span className="text-[#52746A] font-medium truncate max-w-[120px]">{menu?.name}</span>
                           </div>
                       )
                   })}
@@ -244,12 +244,12 @@ const SalesHistory: React.FC<SalesHistoryProps> = ({ transactions, menuItems }) 
 
                 <div className="flex justify-between items-end pt-1">
                   <div>
-                    <span className="text-[12px] font-bold text-[#475569] uppercase tracking-wide">Amount Paid</span>
-                    <p className="text-[24px] font-bold text-[#0f172a] tracking-tight leading-none mt-1">₹{Math.round(tx.total)}</p>
+                    <span className="text-[12px] font-bold text-[#52746A] uppercase tracking-wide">Amount Paid</span>
+                    <p className="text-[24px] font-bold text-[#0B1715] tracking-tight leading-none mt-1">₹{Math.round(tx.total)}</p>
                   </div>
                   <button
                     onClick={() => setReprintTx(tx)}
-                    className="flex items-center gap-1.5 px-3.5 py-2 bg-[#f8fafc] hover:bg-[#eff6ff] text-[#2563eb] border border-[#dbeafe] hover:border-[#bfdbfe] rounded-full text-[12px] font-bold transition-all shadow-sm"
+                    className="flex items-center gap-1.5 px-3.5 py-2 bg-[#ECFDF5] hover:bg-[#A7F3D0]/50 text-[#0B1715] border border-[#6EE7B7] rounded-full text-[12px] font-bold transition-all shadow-sm"
                   >
                     <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
