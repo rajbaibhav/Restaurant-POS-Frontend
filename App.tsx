@@ -221,7 +221,7 @@ const App: React.FC = () => {
 
   return (
     // FIX 1: Changed h-screen to h-[100dvh] for proper mobile browser height.
-    // Changed bg-slate-50 to bg-[#ffffff] for the Uber-style B2B theme.
+    // Emerald-canvas POS shell (#ECFDF5).
     <div className="flex h-[100dvh] w-screen bg-[#ECFDF5] text-[#0B1715] overflow-hidden relative font-sans">
       <Sidebar
         currentView={view}
@@ -236,9 +236,10 @@ const App: React.FC = () => {
 
       {/* FIX 2: Added min-w-0 and min-h-0 to prevent flexbox children from breaking layout boundaries */}
       <div className="flex-1 flex flex-col min-w-0 min-h-0 h-full overflow-hidden">
+        <PWAInstallPrompt variant="offline" />
 
         {/* Mobile Header */}
-        <header className="lg:hidden bg-[#FFFFFF] border-b border-[#D1EDE0] px-5 py-4 flex items-center justify-between shrink-0 z-10">
+        <header className="lg:hidden bg-[#D1FAE5] border-b border-[#A7F3D0] px-5 py-4 flex items-center justify-between shrink-0 z-10">
           <button onClick={() => setIsSidebarOpen(true)} className="p-2 -ml-2 hover:bg-[#ECFDF5] rounded-full text-[#0B1715] transition-colors">
             <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 6h16M4 12h16M4 18h16" /></svg>
           </button>
@@ -248,8 +249,8 @@ const App: React.FC = () => {
               onClick={() => setIsBluetoothModalOpen(true)}
               className={`p-2 rounded-full border transition-colors ${
                 printerState.isConnected
-                  ? 'bg-[#ECFDF5] border-[#A7F3D0] text-[#064E3B]'
-                  : 'bg-[#FFFFFF] border-[#D1EDE0] text-[#52746A]'
+                  ? 'bg-[#ECFDF5] border-[#6EE7B7] text-[#064E3B]'
+                  : 'bg-[#D1FAE5] border-[#A7F3D0] text-[#52746A]'
               }`}
               title="Bluetooth Thermal Printer"
             >
@@ -257,7 +258,7 @@ const App: React.FC = () => {
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M7 7l10 10-5 5V2l5 5L7 17" />
               </svg>
             </button>
-            <div className={`w-8 h-8 rounded-full flex items-center justify-center text-[12px] font-bold ${isOwner ? 'bg-[#0B1715] text-[#06B6D4]' : 'bg-[#064E3B] text-[#FFFFFF]'}`}>
+            <div className={`w-8 h-8 rounded-full flex items-center justify-center text-[12px] font-bold ${isOwner ? 'bg-[#0B1715] text-[#06B6D4]' : 'bg-[#064E3B] text-[#ECFDF5]'}`}>
               {isOwner ? 'AD' : 'ST'}
             </div>
           </div>
@@ -276,8 +277,8 @@ const App: React.FC = () => {
               onClick={() => setIsBluetoothModalOpen(true)}
               className={`flex items-center gap-2.5 px-4 py-2.5 rounded-full border text-[13px] font-semibold transition-all shadow-sm ${
                 printerState.isConnected
-                  ? 'bg-[#ECFDF5] text-[#064E3B] border-[#A7F3D0] hover:bg-[#D1EDE0]/50'
-                  : 'bg-[#FFFFFF] text-[#52746A] border-[#D1EDE0] hover:bg-[#ECFDF5]'
+                  ? 'bg-[#ECFDF5] text-[#064E3B] border-[#A7F3D0] hover:bg-[#D1FAE5]'
+                  : 'bg-[#D1FAE5] text-[#52746A] border-[#A7F3D0] hover:bg-[#ECFDF5]'
               }`}
             >
               <svg className={`w-4 h-4 ${printerState.isConnected ? 'text-[#064E3B]' : 'text-[#52746A]'}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -320,7 +321,7 @@ const App: React.FC = () => {
           </div>
         </main>
       </div>
-      <PWAInstallPrompt />
+      <PWAInstallPrompt variant="install" />
       {isChangePinModalOpen && (
         <ChangePinModal
           token={token || ''}
