@@ -211,7 +211,7 @@ const App: React.FC = () => {
 
   if (!isAuthChecked) {
     return (
-      <div className="h-[100dvh] flex items-center justify-center bg-[#ffffff] text-[#475569] text-[16px] font-medium">
+      <div className="h-[100dvh] flex items-center justify-center bg-[#ECFDF5] text-[#52746A] text-[16px] font-medium">
         Restoring session...
       </div>
     );
@@ -222,7 +222,7 @@ const App: React.FC = () => {
   return (
     // FIX 1: Changed h-screen to h-[100dvh] for proper mobile browser height.
     // Changed bg-slate-50 to bg-[#ffffff] for the Uber-style B2B theme.
-    <div className="flex h-[100dvh] w-screen bg-[#ffffff] overflow-hidden relative font-sans">
+    <div className="flex h-[100dvh] w-screen bg-[#ECFDF5] text-[#0B1715] overflow-hidden relative font-sans">
       <Sidebar
         currentView={view}
         isOwner={isOwner}
@@ -238,18 +238,18 @@ const App: React.FC = () => {
       <div className="flex-1 flex flex-col min-w-0 min-h-0 h-full overflow-hidden">
 
         {/* Mobile Header */}
-        <header className="lg:hidden bg-[#ffffff] border-b border-[#e2e2e2] px-5 py-4 flex items-center justify-between shrink-0 z-10">
-          <button onClick={() => setIsSidebarOpen(true)} className="p-2 -ml-2 hover:bg-[#efefef] rounded-full text-[#000000] transition-colors">
+        <header className="lg:hidden bg-[#FFFFFF] border-b border-[#D1EDE0] px-5 py-4 flex items-center justify-between shrink-0 z-10">
+          <button onClick={() => setIsSidebarOpen(true)} className="p-2 -ml-2 hover:bg-[#ECFDF5] rounded-full text-[#0B1715] transition-colors">
             <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 6h16M4 12h16M4 18h16" /></svg>
           </button>
-          <span className="font-bold text-[#000000] text-[18px] tracking-tight">Eat & Park</span>
+          <span className="font-bold text-[#0B1715] text-[18px] tracking-tight">Eat & Park</span>
           <div className="flex items-center gap-2">
             <button
               onClick={() => setIsBluetoothModalOpen(true)}
               className={`p-2 rounded-full border transition-colors ${
                 printerState.isConnected
-                  ? 'bg-[#ecfdf5] border-[#a7f3d0] text-[#059669]'
-                  : 'bg-[#f8fafc] border-[#e2e8f0] text-[#64748b]'
+                  ? 'bg-[#ECFDF5] border-[#A7F3D0] text-[#064E3B]'
+                  : 'bg-[#FFFFFF] border-[#D1EDE0] text-[#52746A]'
               }`}
               title="Bluetooth Thermal Printer"
             >
@@ -257,7 +257,7 @@ const App: React.FC = () => {
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M7 7l10 10-5 5V2l5 5L7 17" />
               </svg>
             </button>
-            <div className={`w-8 h-8 rounded-full flex items-center justify-center text-[12px] font-bold ${isOwner ? 'bg-[#000000] text-[#ffffff]' : 'bg-[#efefef] text-[#000000]'}`}>
+            <div className={`w-8 h-8 rounded-full flex items-center justify-center text-[12px] font-bold ${isOwner ? 'bg-[#0B1715] text-[#06B6D4]' : 'bg-[#064E3B] text-[#FFFFFF]'}`}>
               {isOwner ? 'AD' : 'ST'}
             </div>
           </div>
@@ -269,30 +269,30 @@ const App: React.FC = () => {
           {/* Desktop Header */}
           <header className="hidden lg:flex mb-8 justify-between items-center shrink-0">
             <div>
-              <h1 className="text-[32px] font-bold text-[#000000] tracking-tight leading-tight">Eat & Park POS</h1>
-              <p className="text-[#4b4b4b] text-[14px] font-medium mt-1">Terminal #01 • {view.charAt(0).toUpperCase() + view.slice(1).replace('-', ' ')}</p>
+              <h1 className="text-[32px] font-bold text-[#0B1715] tracking-tight leading-tight">Eat & Park POS</h1>
+              <p className="text-[#52746A] text-[14px] font-medium mt-1">Terminal #01 • {view.charAt(0).toUpperCase() + view.slice(1).replace('-', ' ')}</p>
             </div>
             <button
               onClick={() => setIsBluetoothModalOpen(true)}
               className={`flex items-center gap-2.5 px-4 py-2.5 rounded-full border text-[13px] font-semibold transition-all shadow-sm ${
                 printerState.isConnected
-                  ? 'bg-[#ecfdf5] text-[#065f46] border-[#a7f3d0] hover:bg-[#d1fae5]'
-                  : 'bg-[#f8fafc] text-[#475569] border-[#e2e8f0] hover:bg-[#f1f5f9]'
+                  ? 'bg-[#ECFDF5] text-[#064E3B] border-[#A7F3D0] hover:bg-[#D1EDE0]/50'
+                  : 'bg-[#FFFFFF] text-[#52746A] border-[#D1EDE0] hover:bg-[#ECFDF5]'
               }`}
             >
-              <svg className={`w-4 h-4 ${printerState.isConnected ? 'text-[#059669]' : 'text-[#2563eb]'}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <svg className={`w-4 h-4 ${printerState.isConnected ? 'text-[#064E3B]' : 'text-[#52746A]'}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M7 7l10 10-5 5V2l5 5L7 17" />
               </svg>
               <span>{printerState.isConnected ? printerState.deviceName || 'Thermal Printer' : 'Bluetooth Printer'}</span>
-              <span className={`w-2 h-2 rounded-full ${printerState.isConnected ? 'bg-[#10b981] animate-pulse' : 'bg-[#94a3b8]'}`}></span>
+              <span className={`w-2 h-2 rounded-full ${printerState.isConnected ? 'bg-[#06B6D4] animate-pulse' : 'bg-[#52746A]'}`}></span>
             </button>
           </header>
 
           {/* View Routing - isLoading guard prevents race condition where tables render before menu items */}
           <div className="flex-1 min-h-0 relative">
             {isLoading ? (
-              <div className="h-full flex items-center justify-center">
-                <p className="text-[#475569] text-[16px] font-medium">Loading...</p>
+              <div className="h-full flex items-center justify-center bg-[#ECFDF5]">
+                <p className="text-[#52746A] text-[16px] font-medium">Loading...</p>
               </div>
             ) : (
               <>
