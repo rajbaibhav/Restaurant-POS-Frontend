@@ -187,7 +187,7 @@ const OrderModule: React.FC<OrderModuleProps> = ({ table, onConfirmOrder, onGene
         </div>
       </div>
 
-      <div className={`fixed inset-0 lg:relative lg:inset-auto lg:w-[360px] lg:shrink-0 z-50 lg:z-10 flex flex-col justify-end bg-[#0f172a] bg-opacity-40 lg:bg-transparent transition-opacity duration-300 ${isCartOpen ? 'opacity-100' : 'opacity-0 pointer-events-none lg:opacity-100 lg:pointer-events-auto'}`} onClick={() => setIsCartOpen(false)}>
+      <div className={`fixed inset-0 lg:relative lg:inset-auto lg:w-[360px] lg:shrink-0 z-50 lg:z-10 flex flex-col justify-end bg-[#0B1715]/40 lg:bg-transparent transition-opacity duration-300 ${isCartOpen ? 'opacity-100' : 'opacity-0 pointer-events-none lg:opacity-100 lg:pointer-events-auto'}`} onClick={() => setIsCartOpen(false)}>
         <div 
           className={`w-full h-full bg-[#ffffff] rounded-t-2xl lg:rounded-xl shadow-[0_-4px_24px_rgba(0,0,0,0.12)] lg:shadow-[0_4px_16px_rgba(0,0,0,0.12)] border lg:border-[#e2e8f0] flex flex-col transition-transform duration-300 max-h-[85vh] lg:max-h-full overflow-hidden ${isCartOpen ? 'translate-y-0' : 'translate-y-full lg:translate-y-0'}`}
           onClick={e => e.stopPropagation()}
