@@ -145,18 +145,18 @@ const ReceiptPreviewModal: React.FC<ReceiptPreviewModalProps> = ({
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#0B1715]/60 backdrop-blur-sm animate-fade-in overflow-y-auto">
       <div 
-        className="bg-[#ffffff] rounded-3xl max-w-xl w-full p-6 sm:p-8 shadow-2xl border border-[#e2e8f0] relative my-8"
+        className="bg-[#D1FAE5] rounded-3xl max-w-xl w-full p-6 sm:p-8 shadow-2xl border border-[#A7F3D0] relative my-8"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="flex items-center justify-between pb-4 border-b border-[#f1f5f9] mb-5">
+        <div className="flex items-center justify-between pb-4 border-b border-[#A7F3D0] mb-5">
           <div>
-            <h3 className="text-[20px] font-bold text-[#0f172a]">Receipt & Print Options</h3>
-            <p className="text-[13px] text-[#64748b]">80mm Thermal Receipt • Table {table.id}</p>
+            <h3 className="text-[20px] font-bold text-[#0B1715]">Receipt & Print Options</h3>
+            <p className="text-[13px] text-[#52746A]">80mm Thermal Receipt • Table {table.id}</p>
           </div>
           <button
             onClick={onClose}
-            className="w-10 h-10 rounded-full bg-[#f1f5f9] hover:bg-[#e2e8f0] flex items-center justify-center text-[#475569] transition-colors"
+            className="w-10 h-10 rounded-full bg-[#ECFDF5] hover:bg-[#A7F3D0]/50 border border-[#A7F3D0] flex items-center justify-center text-[#0B1715] transition-colors"
           >
             <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" />
@@ -168,16 +168,20 @@ const ReceiptPreviewModal: React.FC<ReceiptPreviewModalProps> = ({
         {feedback && (
           <div className={`mb-4 p-3.5 rounded-2xl text-[13px] font-medium flex items-center justify-between ${
             feedback.type === 'success'
-              ? 'bg-[#f0fdf4] text-[#166534] border border-[#bbf7d0]'
-              : 'bg-[#fef2f2] text-[#991b1b] border border-[#fecaca]'
+              ? 'bg-[#ECFDF5] text-[#064E3B] border border-[#6EE7B7]'
+              : 'bg-[#FEF2F2] text-[#991B1B] border border-[#FECACA]'
           }`}>
             <span>{feedback.message}</span>
-            <button onClick={() => setFeedback(null)} className="ml-2 hover:opacity-75">✕</button>
+            <button onClick={() => setFeedback(null)} className="ml-2 hover:opacity-75">
+              <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" />
+              </svg>
+            </button>
           </div>
         )}
 
         {/* Realistic 80mm Thermal Paper Preview */}
-        <div className="max-h-[380px] overflow-y-auto p-4 bg-[#f8fafc] rounded-2xl border border-[#e2e8f0] mb-5">
+        <div className="max-h-[380px] overflow-y-auto p-4 bg-[#ECFDF5] rounded-2xl border border-[#A7F3D0] mb-5">
           <div
             id="thermal-receipt-printable"
             className="w-full max-w-[340px] mx-auto bg-white p-5 rounded-lg border border-dashed border-[#cbd5e1] font-mono text-[13px] text-[#0f172a] shadow-sm"
@@ -261,16 +265,16 @@ const ReceiptPreviewModal: React.FC<ReceiptPreviewModalProps> = ({
           <button
             onClick={handleBluetoothPrint}
             disabled={isPrintingBt}
-            className="w-full py-3.5 px-4 bg-[#253b80] hover:bg-[#1e2f66] text-[#ffffff] font-bold text-[15px] rounded-full transition-all flex items-center justify-center gap-2.5 shadow-md disabled:opacity-50"
+            className="w-full py-3.5 px-4 bg-[#06B6D4] hover:bg-[#0891B2] text-[#0B1715] font-bold text-[15px] rounded-full transition-all flex items-center justify-center gap-2.5 shadow-md disabled:opacity-50"
           >
             {isPrintingBt ? (
               <>
-                <svg className="animate-spin h-5 w-5 text-white" fill="none" viewBox="0 0 24 24"><circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle><path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
+                <svg className="animate-spin h-5 w-5 text-[#0B1715]" fill="none" viewBox="0 0 24 24"><circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle><path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
                 Sending to Bluetooth Thermal Printer...
               </>
             ) : (
               <>
-                <svg className="w-5 h-5 text-blue-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <svg className="w-5 h-5 text-[#0B1715]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M7 7l10 10-5 5V2l5 5L7 17" />
                 </svg>
                 {printerState.isConnected
@@ -284,9 +288,9 @@ const ReceiptPreviewModal: React.FC<ReceiptPreviewModalProps> = ({
           <div className="grid grid-cols-2 gap-2.5">
             <button
               onClick={handleBrowserPrint}
-              className="py-3 px-3 bg-[#f1f5f9] hover:bg-[#e2e8f0] text-[#0f172a] font-semibold text-[13px] rounded-full transition-colors flex items-center justify-center gap-1.5"
+              className="py-3 px-3 bg-[#ECFDF5] hover:bg-[#A7F3D0]/50 border border-[#6EE7B7] text-[#0B1715] font-semibold text-[13px] rounded-full transition-colors flex items-center justify-center gap-1.5"
             >
-              <svg className="w-4 h-4 text-[#475569]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <svg className="w-4 h-4 text-[#064E3B]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
               </svg>
               Browser Print (80mm)
@@ -294,9 +298,9 @@ const ReceiptPreviewModal: React.FC<ReceiptPreviewModalProps> = ({
 
             <button
               onClick={handleDownloadPDF}
-              className="py-3 px-3 bg-[#f1f5f9] hover:bg-[#e2e8f0] text-[#0f172a] font-semibold text-[13px] rounded-full transition-colors flex items-center justify-center gap-1.5"
+              className="py-3 px-3 bg-[#ECFDF5] hover:bg-[#A7F3D0]/50 border border-[#6EE7B7] text-[#0B1715] font-semibold text-[13px] rounded-full transition-colors flex items-center justify-center gap-1.5"
             >
-              <svg className="w-4 h-4 text-[#475569]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <svg className="w-4 h-4 text-[#064E3B]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
               </svg>
               Download PDF
@@ -311,7 +315,7 @@ const ReceiptPreviewModal: React.FC<ReceiptPreviewModalProps> = ({
                   onClose();
                   onOpenBluetoothModal();
                 }}
-                className="text-[12px] font-semibold text-[#2563eb] hover:underline"
+                className="text-[12px] font-semibold text-[#064E3B] hover:text-[#0891B2] hover:underline"
               >
                 Configure Bluetooth Printer Settings →
               </button>
