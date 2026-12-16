@@ -63,7 +63,7 @@ const Auth: React.FC<AuthProps> = ({ onLogin }) => {
 
   return (
     <div className="min-h-[100dvh] bg-[#ECFDF5] flex flex-col items-center justify-center p-6 font-sans">
-      <div className="w-full max-w-sm bg-[#FFFFFF] border border-[#D1EDE0] rounded-2xl p-6 sm:p-8 shadow-sm">
+      <div className="w-full max-w-sm bg-[#D1FAE5] border border-[#A7F3D0] rounded-2xl p-6 sm:p-8 shadow-sm">
         
         <div className="mb-10 text-center">
           <h1 className="text-[32px] font-bold text-[#0B1715] tracking-tight leading-tight">Eat & Park</h1>
@@ -76,14 +76,14 @@ const Auth: React.FC<AuthProps> = ({ onLogin }) => {
           <button
             type="button"
             onClick={() => { setMode('login'); setError(''); setInfo(''); }}
-            className={`px-5 py-3 rounded-full font-semibold transition ${mode === 'login' ? 'bg-[#0B1715] text-[#FFFFFF]' : 'bg-[#ECFDF5] text-[#52746A] border border-[#D1EDE0]'}`}
+            className={`px-5 py-3 rounded-full font-semibold transition ${mode === 'login' ? 'bg-[#0B1715] text-[#ECFDF5]' : 'bg-[#ECFDF5] text-[#52746A] border border-[#A7F3D0]'}`}
           >
             Login
           </button>
           <button
             type="button"
             onClick={() => { setMode('register'); setError(''); setInfo(''); }}
-            className={`px-5 py-3 rounded-full font-semibold transition ${mode === 'register' ? 'bg-[#0B1715] text-[#FFFFFF]' : 'bg-[#ECFDF5] text-[#52746A] border border-[#D1EDE0]'}`}
+            className={`px-5 py-3 rounded-full font-semibold transition ${mode === 'register' ? 'bg-[#0B1715] text-[#ECFDF5]' : 'bg-[#ECFDF5] text-[#52746A] border border-[#A7F3D0]'}`}
           >
             Register
           </button>
@@ -99,7 +99,7 @@ const Auth: React.FC<AuthProps> = ({ onLogin }) => {
                 placeholder="Your Name"
                 required
                 disabled={isProcessing}
-                className="w-full h-14 bg-[#FFFFFF] border border-[#D1EDE0] rounded-lg px-4 text-[16px] text-[#0B1715] placeholder-[#52746A]/60 focus:outline-none focus:border-[#06B6D4] focus:ring-1 focus:ring-[#06B6D4] transition-shadow disabled:opacity-50"
+                className="w-full h-14 bg-[#ECFDF5] border border-[#A7F3D0] rounded-lg px-4 text-[16px] text-[#0B1715] placeholder-[#52746A]/60 focus:outline-none focus:border-[#06B6D4] focus:ring-1 focus:ring-[#06B6D4] transition-shadow disabled:opacity-50"
               />
             </div>
 
@@ -111,7 +111,7 @@ const Auth: React.FC<AuthProps> = ({ onLogin }) => {
                 placeholder="PIN"
                 required
                 disabled={isProcessing}
-                className="w-full h-14 bg-[#FFFFFF] border border-[#D1EDE0] rounded-lg px-4 text-[16px] text-[#0B1715] placeholder-[#52746A]/60 focus:outline-none focus:border-[#06B6D4] focus:ring-1 focus:ring-[#06B6D4] transition-shadow disabled:opacity-50"
+                className="w-full h-14 bg-[#ECFDF5] border border-[#A7F3D0] rounded-lg px-4 text-[16px] text-[#0B1715] placeholder-[#52746A]/60 focus:outline-none focus:border-[#06B6D4] focus:ring-1 focus:ring-[#06B6D4] transition-shadow disabled:opacity-50"
               />
             </div>
 

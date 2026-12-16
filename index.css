@@ -2,8 +2,8 @@
 
 @theme {
   --color-ep-canvas: #ECFDF5;
-  --color-ep-surface: #FFFFFF;
-  --color-ep-border: #D1EDE0;
+  --color-ep-surface: #D1FAE5;
+  --color-ep-border: #A7F3D0;
   --color-ep-emerald: #064E3B;
   --color-ep-muted: #52746A;
   --color-ep-obsidian: #0B1715;
@@ -21,8 +21,8 @@
   --sal: env(safe-area-inset-left);
 
   --ep-bg: #ECFDF5;
-  --ep-surface: #FFFFFF;
-  --ep-border: #D1EDE0;
+  --ep-surface: #D1FAE5;
+  --ep-border: #A7F3D0;
   --ep-emerald: #064E3B;
   --ep-muted: #52746A;
   --ep-obsidian: #0B1715;
