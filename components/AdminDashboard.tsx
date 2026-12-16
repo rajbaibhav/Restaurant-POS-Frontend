@@ -365,18 +365,18 @@ const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
                 {activeMenuTab === 'pending' && (
                     <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-                        <div className="lg:col-span-1 bg-[#ffffff] p-6 rounded-xl border border-[#e2e8f0] h-fit">
-                            <h4 className="text-[14px] font-bold text-[#0f172a] mb-4">Add Menu Item</h4>
+                        <div className="lg:col-span-1 bg-[#D1FAE5] p-6 rounded-xl border border-[#A7F3D0] h-fit">
+                            <h4 className="text-[14px] font-bold text-[#0B1715] mb-4">Add Menu Item</h4>
                             <form onSubmit={handleAddNewMenuItem} className="space-y-4">
-                                <input type="text" value={newItemName} onChange={e => setNewItemName(e.target.value)} required placeholder="Dish Name" className="w-full h-12 border border-[#e2e8f0] rounded-lg px-4 text-[14px] outline-none focus:border-[#2563eb]"/>
+                                <input type="text" value={newItemName} onChange={e => setNewItemName(e.target.value)} required placeholder="Dish Name" className="w-full h-12 bg-[#ECFDF5] border border-[#A7F3D0] text-[#0B1715] placeholder-[#52746A]/70 rounded-lg px-4 text-[14px] outline-none focus:border-[#06B6D4]"/>
                                 <div className="flex gap-4">
-                                    <input type="number" value={newItemPrice} onChange={e => setNewItemPrice(e.target.value)} required placeholder="Price" className="w-full h-12 border border-[#e2e8f0] rounded-lg px-4 text-[14px] outline-none focus:border-[#2563eb]"/>
-                                    <select value={newItemIsVeg ? 'veg' : 'nonveg'} onChange={e => setNewItemIsVeg(e.target.value === 'veg')} className="w-full h-12 border border-[#e2e8f0] rounded-lg px-4 text-[14px] outline-none focus:border-[#2563eb]">
+                                    <input type="number" value={newItemPrice} onChange={e => setNewItemPrice(e.target.value)} required placeholder="Price" className="w-full h-12 bg-[#ECFDF5] border border-[#A7F3D0] text-[#0B1715] placeholder-[#52746A]/70 rounded-lg px-4 text-[14px] outline-none focus:border-[#06B6D4]"/>
+                                    <select value={newItemIsVeg ? 'veg' : 'nonveg'} onChange={e => setNewItemIsVeg(e.target.value === 'veg')} className="w-full h-12 bg-[#ECFDF5] border border-[#A7F3D0] text-[#0B1715] placeholder-[#52746A]/70 rounded-lg px-4 text-[14px] outline-none focus:border-[#06B6D4]">
                                         <option value="veg">Veg</option>
                                         <option value="nonveg">Non-Veg</option>
                                     </select>
                                 </div>
-                                <select value={newItemCategory} onChange={e => setNewItemCategory(e.target.value)} required className="w-full h-12 border border-[#e2e8f0] rounded-lg px-4 text-[14px] outline-none focus:border-[#2563eb]">
+                                <select value={newItemCategory} onChange={e => setNewItemCategory(e.target.value)} required className="w-full h-12 bg-[#ECFDF5] border border-[#A7F3D0] text-[#0B1715] placeholder-[#52746A]/70 rounded-lg px-4 text-[14px] outline-none focus:border-[#06B6D4]">
                                     <option value="">Select Category</option>
                                     <option value="MOMOS">Momos</option>
                                     <option value="NOODLES">Noodles</option>
@@ -408,25 +408,25 @@ const AdminDashboard: React.FC<AdminDashboardProps> = ({
                                     <option value="SEA FOOD">Sea Food</option>
                                     <option value="DESSERT">Dessert</option>
                                 </select>
-                                <button type="submit" className="w-full h-12 bg-[#253b80] hover:bg-[#0093d5] text-[#ffffff] rounded-full font-bold text-[14px] mt-2 transition-colors">Add to Pending</button>
+                                <button type="submit" className="w-full h-12 bg-[#06B6D4] hover:bg-[#0891B2] text-[#0B1715] rounded-full font-bold text-[14px] mt-2 transition-colors">Add to Pending</button>
                             </form>
                         </div>
                         <div className="lg:col-span-2 space-y-4">
                             {pendingMenuItems.length === 0 ? (
-                                <p className="text-[#94a3b8] text-[14px] font-medium py-10 text-center">No pending items.</p>
+                                <p className="text-[#52746A] text-[14px] font-medium py-10 text-center">No pending items.</p>
                             ) : (
                                 pendingMenuItems.map(item => (
-                                    <div key={item.id} className="bg-[#ffffff] p-4 border border-[#e2e8f0] rounded-xl flex flex-col sm:flex-row justify-between sm:items-center gap-4">
+                                    <div key={item.id} className="bg-[#D1FAE5] p-4 border border-[#A7F3D0] rounded-xl flex flex-col sm:flex-row justify-between sm:items-center gap-4">
                                         <div>
-                                            <p className="font-bold text-[#0f172a] text-[16px]">{item.name}</p>
+                                            <p className="font-bold text-[#0B1715] text-[16px]">{item.name}</p>
                                             <div className="flex items-center gap-3 mt-1">
-                                                <p className="text-[14px] font-bold text-[#475569]">₹{item.price}</p>
-                                                <p className="text-[12px] font-medium text-[#94a3b8] bg-[#f1f5f9] px-2 py-0.5 rounded-md">{item.category}</p>
+                                                <p className="text-[14px] font-bold text-[#064E3B]">₹{item.price}</p>
+                                                <p className="text-[12px] font-medium text-[#52746A] bg-[#ECFDF5] border border-[#A7F3D0] px-2 py-0.5 rounded-md">{item.category}</p>
                                             </div>
                                         </div>
                                         <div className="flex gap-2">
-                                            <button onClick={() => handleMoveMenu(item.id, 'current')} className="px-4 py-2 bg-[#253b80] hover:bg-[#0093d5] transition-colors text-[#ffffff] rounded-full text-[12px] font-medium">Publish</button>
-                                            <button onClick={() => handleMoveMenu(item.id, 'not_selling')} className="px-4 py-2 bg-[#f1f5f9] hover:bg-[#e2e8f0] transition-colors text-[#0f172a] rounded-full text-[12px] font-medium">Drop</button>
+                                            <button onClick={() => handleMoveMenu(item.id, 'current')} className="px-4 py-2 bg-[#0B1715] hover:bg-[#172A25] transition-colors text-[#ECFDF5] rounded-full text-[12px] font-medium">Publish</button>
+                                            <button onClick={() => handleMoveMenu(item.id, 'not_selling')} className="px-4 py-2 bg-[#ECFDF5] hover:bg-[#A7F3D0]/50 border border-[#6EE7B7] transition-colors text-[#0B1715] rounded-full text-[12px] font-medium">Drop</button>
                                         </div>
                                     </div>
                                 ))
@@ -437,15 +437,15 @@ const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 {activeMenuTab === 'not_selling' && (
                   <div className="space-y-4">
                     {notSellingMenuItems.length === 0 ? (
-                        <p className="text-[#94a3b8] text-[14px] font-medium py-10 text-center">No inactive items.</p>
+                        <p className="text-[#52746A] text-[14px] font-medium py-10 text-center">No inactive items.</p>
                     ) : (
                         notSellingMenuItems.map(item => (
-                            <div key={item.id} className="bg-[#ffffff] p-4 border border-[#e2e8f0] rounded-xl flex flex-col sm:flex-row justify-between sm:items-center gap-4 opacity-75">
+                            <div key={item.id} className="bg-[#D1FAE5] p-4 border border-[#A7F3D0] rounded-xl flex flex-col sm:flex-row justify-between sm:items-center gap-4 opacity-75">
                                 <div>
-                                    <p className="font-bold text-[#475569] line-through text-[16px]">{item.name}</p>
+                                    <p className="font-bold text-[#52746A] line-through text-[16px]">{item.name}</p>
                                 </div>
                                 <div className="flex gap-2">
-                                    <button onClick={() => handleMoveMenu(item.id, 'current')} className="px-4 py-2 bg-[#253b80] hover:bg-[#0093d5] transition-colors text-[#ffffff] rounded-full text-[12px] font-medium">Republish</button>
+                                    <button onClick={() => handleMoveMenu(item.id, 'current')} className="px-4 py-2 bg-[#0B1715] hover:bg-[#172A25] transition-colors text-[#ECFDF5] rounded-full text-[12px] font-medium">Republish</button>
                                 </div>
                             </div>
                         ))
