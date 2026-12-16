@@ -236,41 +236,45 @@ const AdminDashboard: React.FC<AdminDashboardProps> = ({
   return (
     <div className="space-y-6 sm:space-y-8 pb-10">
       <div className="mb-2">
-        <h2 className="text-[32px] font-bold text-[#0f172a] tracking-tight">Admin Portal</h2>
-        <p className="text-[#475569] text-[16px] mt-1">Management overview and system configuration.</p>
+        <h2 className="text-[32px] font-bold text-[#0B1715] tracking-tight">Admin Portal</h2>
+        <p className="text-[#52746A] text-[16px] mt-1">Management overview and system configuration.</p>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        <div className="bg-[#253b80] rounded-xl p-6 sm:p-8 text-[#ffffff] shadow-[0_4px_16px_rgba(0,0,0,0.12)]">
-          <p className="text-[12px] font-bold text-[#f1f5f9] uppercase tracking-wide mb-2">Total Revenue Today</p>
+        <div className="bg-[#064E3B] border border-[#047857] rounded-xl p-6 sm:p-8 text-[#ECFDF5] shadow-[0_4px_16px_rgba(0,0,0,0.12)]">
+          <p className="text-[12px] font-bold text-[#A7F3D0] uppercase tracking-wide mb-2">Total Revenue Today</p>
           <p className="text-[36px] font-bold tracking-tight">₹{Math.round(totalRevenueToday)}</p>
         </div>
-        <div className="bg-[#ffffff] rounded-xl p-6 sm:p-8 border border-[#e2e8f0] shadow-[0_4px_16px_rgba(0,0,0,0.04)]">
-          <p className="text-[12px] font-bold text-[#94a3b8] uppercase tracking-wide mb-2">Active Tables</p>
-          <p className="text-[36px] font-bold text-[#0f172a] tracking-tight">{activeTablesCount} <span className="text-[20px] text-[#94a3b8]">/ {tables.length}</span></p>
+        <div className="bg-[#D1FAE5] rounded-xl p-6 sm:p-8 border border-[#A7F3D0] shadow-[0_4px_16px_rgba(0,0,0,0.04)]">
+          <p className="text-[12px] font-bold text-[#52746A] uppercase tracking-wide mb-2">Active Tables</p>
+          <p className="text-[36px] font-bold text-[#0B1715] tracking-tight">{activeTablesCount} <span className="text-[20px] text-[#52746A]">/ {tables.length}</span></p>
         </div>
-        <div className="bg-[#ffffff] rounded-xl p-6 sm:p-8 border border-[#e2e8f0] shadow-[0_4px_16px_rgba(0,0,0,0.04)]">
-          <p className="text-[12px] font-bold text-[#94a3b8] uppercase tracking-wide mb-2">Items Sold Today</p>
-          <p className="text-[36px] font-bold text-[#0f172a] tracking-tight">{totalItemsSoldToday}</p>
+        <div className="bg-[#D1FAE5] rounded-xl p-6 sm:p-8 border border-[#A7F3D0] shadow-[0_4px_16px_rgba(0,0,0,0.04)]">
+          <p className="text-[12px] font-bold text-[#52746A] uppercase tracking-wide mb-2">Items Sold Today</p>
+          <p className="text-[36px] font-bold text-[#0B1715] tracking-tight">{totalItemsSoldToday}</p>
         </div>
       </div>
 
-      <div className="bg-[#ffffff] border border-[#e2e8f0] rounded-xl p-6 sm:p-8 shadow-[0_4px_16px_rgba(0,0,0,0.04)]">
-         <h3 className="text-[20px] font-bold text-[#0f172a] mb-6">Quick Actions</h3>
+      <div className="bg-[#D1FAE5] border border-[#A7F3D0] rounded-xl p-6 sm:p-8 shadow-[0_4px_16px_rgba(0,0,0,0.04)]">
+         <h3 className="text-[20px] font-bold text-[#0B1715] mb-6">Quick Actions</h3>
          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            <button onClick={() => setIsTableModalOpen(true)} className="h-14 sm:h-16 rounded-full bg-[#f1f5f9] hover:bg-[#e2e8f0] text-[#0f172a] font-medium transition-colors text-[16px]">
+            <button onClick={() => setIsTableModalOpen(true)} className="h-14 sm:h-16 px-4 rounded-full bg-[#ECFDF5] hover:bg-[#A7F3D0]/50 border border-[#6EE7B7] text-[#0B1715] font-semibold transition-colors text-[15px] sm:text-[16px] flex items-center justify-center gap-2.5">
+                <svg className="w-5 h-5 text-[#064E3B] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 5a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1H5a1 1 0 01-1-1V5zm10 0a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1h-4a1 1 0 01-1-1V5zM4 15a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1H5a1 1 0 01-1-1v-4zm10 0a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1h-4a1 1 0 01-1-1v-4z" /></svg>
                 Orders From Tables
             </button>
-            <button onClick={() => setIsMenuModalOpen(true)} className="h-14 sm:h-16 rounded-full bg-[#f1f5f9] hover:bg-[#e2e8f0] text-[#0f172a] font-medium transition-colors text-[16px]">
+            <button onClick={() => setIsMenuModalOpen(true)} className="h-14 sm:h-16 px-4 rounded-full bg-[#ECFDF5] hover:bg-[#A7F3D0]/50 border border-[#6EE7B7] text-[#0B1715] font-semibold transition-colors text-[15px] sm:text-[16px] flex items-center justify-center gap-2.5">
+                <svg className="w-5 h-5 text-[#064E3B] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" /></svg>
                 Manage Menu
             </button>
-            <button onClick={() => setIsStaffModalOpen(true)} className="h-14 sm:h-16 rounded-full bg-[#f1f5f9] hover:bg-[#e2e8f0] text-[#0f172a] font-medium transition-colors text-[16px]">
+            <button onClick={() => setIsStaffModalOpen(true)} className="h-14 sm:h-16 px-4 rounded-full bg-[#ECFDF5] hover:bg-[#A7F3D0]/50 border border-[#6EE7B7] text-[#0B1715] font-semibold transition-colors text-[15px] sm:text-[16px] flex items-center justify-center gap-2.5">
+                <svg className="w-5 h-5 text-[#064E3B] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" /></svg>
                 Staff Access
             </button>
             <button
               onClick={() => setIsLogsOpen(true)}
-              className="h-14 sm:h-16 rounded-full bg-[#f1f5f9] hover:bg-[#e2e8f0] text-[#0f172a] font-medium transition-colors text-[16px]"
+              className="h-14 sm:h-16 px-4 rounded-full bg-[#ECFDF5] hover:bg-[#A7F3D0]/50 border border-[#6EE7B7] text-[#0B1715] font-semibold transition-colors text-[15px] sm:text-[16px] flex items-center justify-center gap-2.5"
             >
+                <svg className="w-5 h-5 text-[#064E3B] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01" /></svg>
                 Logs
             </button>
          </div>
