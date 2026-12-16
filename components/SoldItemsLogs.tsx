@@ -142,7 +142,7 @@ const SoldItemsLogs: React.FC<SoldItemsLogsProps> = ({ transactions, menuItems, 
           : '';
 
   return (
-    <div className="fixed inset-0 bg-[#0f172a] bg-opacity-50 z-50 flex items-center justify-center p-4">
+    <div className="fixed inset-0 bg-[#0B1715]/50 z-50 flex items-center justify-center p-4">
       <div className="bg-[#ffffff] rounded-2xl w-full max-w-6xl h-[90dvh] flex flex-col min-h-0 overflow-hidden shadow-2xl">
         <div className="relative p-6 border-b border-[#e2e8f0] flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4 bg-[#ffffff] shrink-0">
           <div className="pr-10 sm:pr-0 flex items-start gap-3">

@@ -285,7 +285,7 @@ const AdminDashboard: React.FC<AdminDashboardProps> = ({
       )}
 
       {isMenuModalOpen && (
-        <div className="fixed inset-0 bg-[#0f172a] bg-opacity-50 z-50 flex items-center justify-center p-4">
+        <div className="fixed inset-0 bg-[#0B1715]/50 z-50 flex items-center justify-center p-4">
           <div className="bg-[#ffffff] rounded-2xl w-full max-w-6xl h-[90dvh] flex flex-col min-h-0 overflow-hidden shadow-2xl">
             
             <div className="relative p-6 border-b border-[#e2e8f0] flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4 bg-[#ffffff] shrink-0">
@@ -455,7 +455,7 @@ const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
       {/* --- STAFF MANAGEMENT MODAL --- */}
       {isStaffModalOpen && (
-        <div className="fixed inset-0 bg-[#0f172a] bg-opacity-50 z-50 flex items-center justify-center p-4">
+        <div className="fixed inset-0 bg-[#0B1715]/50 z-50 flex items-center justify-center p-4">
           <div className="bg-[#ffffff] rounded-2xl w-full max-w-4xl h-[90dvh] flex flex-col min-h-0 overflow-hidden shadow-2xl">
             
             {/* STANDARDIZED HEADER */}
@@ -519,7 +519,7 @@ const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
       {/* --- TABLE ANALYTICS MODAL --- */}
       {isTableModalOpen && (
-        <div className="fixed inset-0 bg-[#0f172a] bg-opacity-50 z-50 flex items-center justify-center p-4">
+        <div className="fixed inset-0 bg-[#0B1715]/50 z-50 flex items-center justify-center p-4">
           <div className="bg-[#ffffff] rounded-2xl w-full max-w-6xl h-[90dvh] flex flex-col min-h-0 overflow-hidden shadow-2xl">
             
             {/* STANDARDIZED HEADER */}
@@ -576,7 +576,7 @@ const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
       {/* --- ADMIN STAFF RESET PIN MODAL --- */}
       {resetPinUser && (
-        <div className="fixed inset-0 bg-[#0f172a] bg-opacity-65 z-[110] flex items-center justify-center p-4 backdrop-blur-sm animate-fade-in">
+        <div className="fixed inset-0 bg-[#0B1715]/65 z-[110] flex items-center justify-center p-4 backdrop-blur-sm animate-fade-in">
           <div className="bg-[#ffffff] rounded-2xl w-full max-w-md overflow-hidden shadow-2xl border border-[#e2e8f0] transform scale-100 transition-all duration-300">
             
             {/* Modal Header */}
