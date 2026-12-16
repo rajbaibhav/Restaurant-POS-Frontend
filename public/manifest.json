@@ -8,8 +8,8 @@
   "display": "standalone",
   "display_override": ["standalone", "minimal-ui"],
   "orientation": "any",
-  "background_color": "#ffffff",
-  "theme_color": "#253b80",
+  "background_color": "#ECFDF5",
+  "theme_color": "#0B1715",
   "categories": ["food", "business", "productivity"],
   "icons": [
     {
