@@ -290,24 +290,24 @@ const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
       {isMenuModalOpen && (
         <div className="fixed inset-0 bg-[#0B1715]/50 z-50 flex items-center justify-center p-4">
-          <div className="bg-[#ffffff] rounded-2xl w-full max-w-6xl h-[90dvh] flex flex-col min-h-0 overflow-hidden shadow-2xl">
+          <div className="bg-[#D1FAE5] border border-[#A7F3D0] rounded-2xl w-full max-w-6xl h-[90dvh] flex flex-col min-h-0 overflow-hidden shadow-2xl">
             
-            <div className="relative p-6 border-b border-[#e2e8f0] flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4 bg-[#ffffff] shrink-0">
+            <div className="relative p-6 border-b border-[#A7F3D0] flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4 bg-[#D1FAE5] shrink-0">
                <div className="pr-10 sm:pr-0">
-                  <h3 className="text-[24px] font-bold text-[#0f172a] tracking-tight">Menu Configuration</h3>
+                  <h3 className="text-[24px] font-bold text-[#0B1715] tracking-tight">Menu Configuration</h3>
                </div>
-               <button onClick={() => setIsMenuModalOpen(false)} className="absolute top-6 right-6 sm:static shrink-0 w-10 h-10 bg-[#f1f5f9] rounded-full flex items-center justify-center text-[#0f172a] hover:bg-[#e2e8f0] transition-colors">
+               <button onClick={() => setIsMenuModalOpen(false)} className="absolute top-6 right-6 sm:static shrink-0 w-10 h-10 bg-[#ECFDF5] border border-[#A7F3D0] rounded-full flex items-center justify-center text-[#0B1715] hover:bg-[#A7F3D0]/50 transition-colors">
                   <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" /></svg>
                </button>
             </div>
 
-            <div className="pt-2 border-b border-[#e2e8f0] flex w-full shrink-0 px-2 sm:px-6">
+            <div className="bg-[#D1FAE5] pt-2 border-b border-[#A7F3D0] flex w-full shrink-0 px-2 sm:px-6">
                 {(['current', 'pending', 'not_selling'] as MenuStatus[]).map((tab) => (
                     <button 
                         key={tab}
                         onClick={() => setActiveMenuTab(tab)}
                         className={`flex-1 pb-3 pt-2 font-bold transition-colors border-b-2 flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 ${
-                            activeMenuTab === tab ? 'border-[#2563eb] text-[#0f172a]' : 'border-transparent text-[#475569] hover:text-[#0f172a]'
+                            activeMenuTab === tab ? 'border-[#06B6D4] text-[#0B1715]' : 'border-transparent text-[#52746A] hover:text-[#0B1715]'
                         }`}
                     >
                         <span className="text-[12px] sm:text-[14px]">
@@ -315,14 +315,14 @@ const AdminDashboard: React.FC<AdminDashboardProps> = ({
                             {tab === 'pending' && 'Pending'}
                             {tab === 'not_selling' && 'Inactive'}
                         </span>
-                        <span className={`text-[10px] px-2 py-0.5 rounded-full ${activeMenuTab === tab ? 'bg-[#253b80] text-[#ffffff]' : 'bg-[#f1f5f9] text-[#475569]'}`}>
+                        <span className={`text-[10px] px-2 py-0.5 rounded-full ${activeMenuTab === tab ? 'bg-[#0B1715] text-[#ECFDF5]' : 'bg-[#ECFDF5] border border-[#A7F3D0] text-[#52746A]'}`}>
                             {menuItems.filter(m => m.status === tab).length}
                         </span>
                     </button>
                 ))}
             </div>
 
-            <div className="flex-1 min-h-0 overflow-y-auto p-6 bg-[#f1f5f9]">
+            <div className="flex-1 min-h-0 overflow-y-auto p-6 bg-[#ECFDF5]">
                 {activeMenuTab === 'current' && (
                     <div className="flex flex-col h-full min-h-0">
                         <div className="mb-6 shrink-0">
@@ -331,28 +331,28 @@ const AdminDashboard: React.FC<AdminDashboardProps> = ({
                                 placeholder="Search dishes..." 
                                 value={menuSearchQuery}
                                 onChange={(e) => setMenuSearchQuery(e.target.value)}
-                                className="w-full max-w-md h-12 px-4 bg-[#ffffff] border border-[#2563eb] rounded-lg font-medium text-[#0f172a] outline-none focus:ring-1 focus:ring-[#2563eb]"
+                                className="w-full max-w-md h-12 px-4 bg-[#D1FAE5] border border-[#A7F3D0] rounded-lg font-medium text-[#0B1715] placeholder-[#52746A]/70 outline-none focus:border-[#06B6D4] focus:ring-1 focus:ring-[#06B6D4]"
                             />
                         </div>
                         <div className="space-y-6 flex-1">
                             {searchedCategories.map(category => (
-                                <div key={category} className="bg-[#ffffff] p-6 rounded-xl border border-[#e2e8f0]">
-                                    <h4 className="text-[20px] font-bold text-[#0f172a] mb-4">{category}</h4>
+                                <div key={category} className="bg-[#D1FAE5] p-6 rounded-xl border border-[#A7F3D0]">
+                                    <h4 className="text-[20px] font-bold text-[#0B1715] mb-4">{category}</h4>
                                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                                         {searchedCurrentItems.filter(m => m.category === category).map(item => (
-                                            <div key={item.id} className="p-4 border border-[#e2e8f0] rounded-xl flex flex-col justify-between">
+                                            <div key={item.id} className="p-4 bg-[#ECFDF5] border border-[#A7F3D0] rounded-xl flex flex-col justify-between">
                                                 <div className="flex justify-between items-start mb-4">
                                                     <div>
-                                                        <p className="font-bold text-[#0f172a] text-[16px] flex items-center gap-2">
+                                                        <p className="font-bold text-[#0B1715] text-[16px] flex items-center gap-2">
                                                             <span className={`w-2 h-2 rounded-full shrink-0 ${item.isVeg ? 'bg-green-600' : 'bg-red-600'}`}></span>
                                                             {item.name}
                                                         </p>
-                                                        <p className="text-[18px] font-bold text-[#0f172a] mt-1">₹{item.price}</p>
+                                                        <p className="text-[18px] font-bold text-[#0B1715] mt-1">₹{item.price}</p>
                                                     </div>
                                                 </div>
                                                 <div className="flex gap-2">
-                                                    <button onClick={() => handleMoveMenu(item.id, 'pending')} className="flex-1 py-2 bg-[#f1f5f9] text-[#0f172a] hover:bg-[#e2e8f0] rounded-full text-[12px] font-medium transition-colors">Make Pending</button>
-                                                    <button onClick={() => handleMoveMenu(item.id, 'not_selling')} className="flex-1 py-2 bg-[#f1f5f9] text-[#0f172a] hover:bg-[#e2e8f0] rounded-full text-[12px] font-medium transition-colors">Stop Selling</button>
+                                                    <button onClick={() => handleMoveMenu(item.id, 'pending')} className="flex-1 py-2 bg-[#D1FAE5] hover:bg-[#A7F3D0]/60 border border-[#6EE7B7] text-[#0B1715] rounded-full text-[12px] font-medium transition-colors">Make Pending</button>
+                                                    <button onClick={() => handleMoveMenu(item.id, 'not_selling')} className="flex-1 py-2 bg-[#D1FAE5] hover:bg-[#A7F3D0]/60 border border-[#6EE7B7] text-[#0B1715] rounded-full text-[12px] font-medium transition-colors">Stop Selling</button>
                                                 </div>
                                             </div>
                                         ))}
