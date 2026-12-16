@@ -460,46 +460,52 @@ const AdminDashboard: React.FC<AdminDashboardProps> = ({
       {/* --- STAFF MANAGEMENT MODAL --- */}
       {isStaffModalOpen && (
         <div className="fixed inset-0 bg-[#0B1715]/50 z-50 flex items-center justify-center p-4">
-          <div className="bg-[#ffffff] rounded-2xl w-full max-w-4xl h-[90dvh] flex flex-col min-h-0 overflow-hidden shadow-2xl">
+          <div className="bg-[#D1FAE5] border border-[#A7F3D0] rounded-2xl w-full max-w-4xl h-[90dvh] flex flex-col min-h-0 overflow-hidden shadow-2xl">
             
             {/* STANDARDIZED HEADER */}
-            <div className="relative p-6 border-b border-[#e2e8f0] flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4 bg-[#ffffff] shrink-0">
+            <div className="relative p-6 border-b border-[#A7F3D0] flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4 bg-[#D1FAE5] shrink-0">
                <div className="pr-10 sm:pr-0">
-                 <h3 className="text-[24px] font-bold text-[#0f172a] tracking-tight">Staff Management</h3>
+                 <h3 className="text-[24px] font-bold text-[#0B1715] tracking-tight">Staff Management</h3>
                </div>
-               <button onClick={() => setIsStaffModalOpen(false)} className="absolute top-6 right-6 sm:static shrink-0 w-10 h-10 bg-[#f1f5f9] rounded-full flex items-center justify-center text-[#0f172a] hover:bg-[#e2e8f0] transition-colors">
+               <button onClick={() => setIsStaffModalOpen(false)} className="absolute top-6 right-6 sm:static shrink-0 w-10 h-10 bg-[#ECFDF5] border border-[#A7F3D0] rounded-full flex items-center justify-center text-[#0B1715] hover:bg-[#A7F3D0]/50 transition-colors">
                   <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" /></svg>
                </button>
             </div>
 
-             <div className="flex-1 min-h-0 overflow-y-auto p-6 grid grid-cols-1 lg:grid-cols-2 gap-8 bg-[#f1f5f9]">
+             <div className="flex-1 min-h-0 overflow-y-auto p-6 grid grid-cols-1 lg:grid-cols-2 gap-8 bg-[#ECFDF5]">
                <div>
-                 <h4 className="text-[14px] font-bold text-[#0f172a] mb-4">Active Directory</h4>
+                 <h4 className="text-[14px] font-bold text-[#0B1715] mb-4">Active Directory</h4>
                  <div className="space-y-3">
                     {isStaffLoading ? (
-                      <p className="text-[14px] font-medium text-[#475569] py-4 text-center">Loading...</p>
+                      <p className="text-[14px] font-medium text-[#52746A] py-4 text-center">Loading...</p>
                     ) : staffError ? (
-                      <p className="text-[14px] font-medium text-[#0f172a] py-4 text-center">{staffError}</p>
+                      <p className="text-[14px] font-medium text-[#0B1715] py-4 text-center">{staffError}</p>
                     ) : (
                       staffMembers.map(staff => (
-                        <div key={staff._id} className="p-4 border border-[#e2e8f0] rounded-xl flex items-center justify-between bg-[#ffffff]">
+                        <div key={staff._id} className="p-4 border border-[#A7F3D0] rounded-xl flex items-center justify-between bg-[#D1FAE5]">
                            <div>
-                              <p className="font-bold text-[#0f172a] text-[16px]">{staff.name}</p>
-                              <p className="text-[12px] text-[#475569] mt-1">Role: {staff.role}</p>
+                              <p className="font-bold text-[#0B1715] text-[16px]">{staff.name}</p>
+                              <p className="text-[12px] text-[#52746A] mt-1">Role: {staff.role}</p>
                            </div>
-                           <div className="flex gap-2">
-                               <button onClick={() => toggleStaffAccess(staff._id, staff.status)} className={`px-4 py-2 rounded-full text-[12px] font-medium ${staff.status === 'approved' ? 'bg-[#253b80] text-[#ffffff]' : 'bg-[#f1f5f9] text-[#475569]'}`}>
+                           <div className="flex items-center gap-2">
+                               <button onClick={() => toggleStaffAccess(staff._id, staff.status)} className={`px-4 py-2 rounded-full text-[12px] font-bold transition-colors ${staff.status === 'approved' ? 'bg-[#064E3B] text-[#ECFDF5]' : 'bg-[#FEF3C7] text-[#92400E] border border-[#FDE68A]'}`}>
                                   {staff.status === 'approved' ? 'Active' : 'Revoked'}
                                </button>
                                <button 
                                  onClick={() => setResetPinUser(staff)} 
                                  title="Reset PIN"
-                                 className="w-8 h-8 rounded-full bg-[#f1f5f9] text-[#0f172a] hover:bg-[#e2e8f0] flex items-center justify-center"
+                                 aria-label="Reset PIN"
+                                 className="w-8 h-8 rounded-full bg-[#ECFDF5] border border-[#A7F3D0] text-[#0B1715] hover:bg-[#A7F3D0]/50 flex items-center justify-center transition-colors"
                                >
-                                 🔑
+                                 <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z" /></svg>
                                </button>
-                               <button onClick={() => deleteStaffMember(staff._id, staff.name)} className="w-8 h-8 rounded-full bg-[#f1f5f9] text-[#0f172a] hover:bg-[#e2e8f0] flex items-center justify-center">
-                                   X
+                               <button
+                                 onClick={() => deleteStaffMember(staff._id, staff.name)}
+                                 title="Delete staff member"
+                                 aria-label="Delete staff member"
+                                 className="w-8 h-8 rounded-full bg-[#ECFDF5] border border-[#A7F3D0] text-[#0B1715] hover:bg-[#A7F3D0]/50 flex items-center justify-center transition-colors"
+                               >
+                                 <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>
                                </button>
                            </div>
                         </div>
@@ -508,11 +514,11 @@ const AdminDashboard: React.FC<AdminDashboardProps> = ({
                  </div>
                </div>
                <div>
-                 <div className="bg-[#ffffff] border border-[#e2e8f0] p-6 rounded-xl">
-                    <h4 className="text-[14px] font-bold text-[#0f172a] mb-4">Create New Account</h4>
+                 <div className="bg-[#D1FAE5] border border-[#A7F3D0] p-6 rounded-xl">
+                    <h4 className="text-[14px] font-bold text-[#0B1715] mb-4">Create New Account</h4>
                     <form onSubmit={handleAddStaff} className="space-y-4">
-                       <p className="text-[14px] text-[#475569] leading-relaxed">Staff members can self-register from the login screen. Once registered, their account will appear here as <strong>Revoked</strong> until you activate it.</p>
-                       <button type="submit" className="w-full h-12 bg-[#253b80] hover:bg-[#0093d5] transition-colors text-[#ffffff] rounded-full font-bold text-[14px]">Got it</button>
+                       <p className="text-[14px] text-[#52746A] leading-relaxed">Staff members can self-register from the login screen. Once registered, their account will appear here as <strong>Revoked</strong> until you activate it.</p>
+                       <button type="submit" className="w-full h-12 bg-[#06B6D4] hover:bg-[#0891B2] transition-colors text-[#0B1715] rounded-full font-bold text-[14px]">Got it</button>
                     </form>
                  </div>
                </div>
