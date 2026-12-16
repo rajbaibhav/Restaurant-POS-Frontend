@@ -587,13 +587,13 @@ const AdminDashboard: React.FC<AdminDashboardProps> = ({
       {/* --- ADMIN STAFF RESET PIN MODAL --- */}
       {resetPinUser && (
         <div className="fixed inset-0 bg-[#0B1715]/65 z-[110] flex items-center justify-center p-4 backdrop-blur-sm animate-fade-in">
-          <div className="bg-[#ffffff] rounded-2xl w-full max-w-md overflow-hidden shadow-2xl border border-[#e2e8f0] transform scale-100 transition-all duration-300">
+          <div className="bg-[#D1FAE5] rounded-2xl w-full max-w-md overflow-hidden shadow-2xl border border-[#A7F3D0] transform scale-100 transition-all duration-300">
             
             {/* Modal Header */}
-            <div className="relative p-6 border-b border-[#e2e8f0] bg-[#ffffff] flex items-center justify-between">
+            <div className="relative p-6 border-b border-[#A7F3D0] bg-[#D1FAE5] flex items-center justify-between">
               <div>
-                <h3 className="text-[20px] font-bold text-[#0f172a] tracking-tight">Reset Staff PIN</h3>
-                <p className="text-[13px] text-[#475569] mt-0.5">Reset security PIN for {resetPinUser.name}</p>
+                <h3 className="text-[20px] font-bold text-[#0B1715] tracking-tight">Reset Staff PIN</h3>
+                <p className="text-[13px] text-[#52746A] mt-0.5">Reset security PIN for {resetPinUser.name}</p>
               </div>
               <button 
                 type="button" 
@@ -604,7 +604,7 @@ const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   setAdminResetError(null);
                 }} 
                 disabled={adminResetSuccess || isAdminResetSubmitting}
-                className="w-8 h-8 bg-[#f1f5f9] rounded-full flex items-center justify-center text-[#475569] hover:bg-[#e2e8f0] hover:text-[#0f172a] transition-colors disabled:opacity-50"
+                className="w-8 h-8 bg-[#ECFDF5] rounded-full flex items-center justify-center text-[#0B1715] hover:bg-[#A7F3D0]/50 transition-colors disabled:opacity-50"
               >
                 <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" />
@@ -616,14 +616,14 @@ const AdminDashboard: React.FC<AdminDashboardProps> = ({
             <div className="p-6">
               {adminResetSuccess ? (
                 <div className="flex flex-col items-center justify-center py-6 text-center space-y-4">
-                  <div className="w-14 h-14 bg-green-50 border border-green-200 rounded-full flex items-center justify-center text-green-600 animate-bounce">
+                  <div className="w-14 h-14 bg-[#ECFDF5] border border-[#A7F3D0] rounded-full flex items-center justify-center text-[#064E3B] animate-bounce">
                     <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M5 13l4 4L19 7" />
                     </svg>
                   </div>
                   <div>
-                    <h4 className="text-[18px] font-bold text-[#0f172a]">PIN Reset Successful!</h4>
-                    <p className="text-[14px] text-[#475569] mt-1">{resetPinUser.name}'s PIN has been updated.</p>
+                    <h4 className="text-[18px] font-bold text-[#0B1715]">PIN Reset Successful!</h4>
+                    <p className="text-[14px] text-[#52746A] mt-1">{resetPinUser.name}'s PIN has been updated.</p>
                   </div>
                 </div>
               ) : (
@@ -638,7 +638,7 @@ const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   )}
 
                   <div className="space-y-2">
-                    <label className="text-[13px] font-bold text-[#0f172a] uppercase tracking-wider block">New 4-Digit PIN</label>
+                    <label className="text-[13px] font-bold text-[#0B1715] uppercase tracking-wider block">New 4-Digit PIN</label>
                     <input
                       type="password"
                       inputMode="numeric"
@@ -652,12 +652,12 @@ const AdminDashboard: React.FC<AdminDashboardProps> = ({
                       maxLength={4}
                       required
                       autoFocus
-                      className="w-full h-12 border border-[#e2e8f0] focus:border-[#253b80] focus:ring-1 focus:ring-[#253b80] rounded-xl px-4 text-[18px] font-mono tracking-widest text-center outline-none transition-colors"
+                      className="w-full h-12 bg-[#ECFDF5] border border-[#A7F3D0] text-[#0B1715] focus:border-[#06B6D4] focus:ring-2 focus:ring-[#06B6D4]/25 rounded-xl px-4 text-[18px] font-mono tracking-widest text-center outline-none transition-colors"
                     />
                   </div>
 
                   <div className="space-y-2">
-                    <label className="text-[13px] font-bold text-[#0f172a] uppercase tracking-wider block">Confirm New PIN</label>
+                    <label className="text-[13px] font-bold text-[#0B1715] uppercase tracking-wider block">Confirm New PIN</label>
                     <input
                       type="password"
                       inputMode="numeric"
@@ -670,7 +670,7 @@ const AdminDashboard: React.FC<AdminDashboardProps> = ({
                       placeholder="••••"
                       maxLength={4}
                       required
-                      className="w-full h-12 border border-[#e2e8f0] focus:border-[#253b80] focus:ring-1 focus:ring-[#253b80] rounded-xl px-4 text-[18px] font-mono tracking-widest text-center outline-none transition-colors"
+                      className="w-full h-12 bg-[#ECFDF5] border border-[#A7F3D0] text-[#0B1715] focus:border-[#06B6D4] focus:ring-2 focus:ring-[#06B6D4]/25 rounded-xl px-4 text-[18px] font-mono tracking-widest text-center outline-none transition-colors"
                     />
                   </div>
 
@@ -684,18 +684,18 @@ const AdminDashboard: React.FC<AdminDashboardProps> = ({
                         setAdminResetError(null);
                       }}
                       disabled={isAdminResetSubmitting}
-                      className="flex-1 h-12 border border-[#e2e8f0] hover:bg-[#f8fafc] text-[#475569] hover:text-[#0f172a] rounded-full font-bold text-[14px] transition-colors disabled:opacity-50"
+                      className="flex-1 h-12 border border-[#A7F3D0] hover:bg-[#ECFDF5] text-[#52746A] hover:text-[#0B1715] rounded-full font-bold text-[14px] transition-colors disabled:opacity-50"
                     >
                       Cancel
                     </button>
                     <button
                       type="submit"
                       disabled={isAdminResetSubmitting || adminNewPin.length !== 4 || adminConfirmPin.length !== 4}
-                      className="flex-1 h-12 bg-[#253b80] hover:bg-[#1e293b] text-[#ffffff] rounded-full font-bold text-[14px] transition-all disabled:opacity-40 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+                      className="flex-1 h-12 bg-[#06B6D4] hover:bg-[#0891B2] text-[#0B1715] rounded-full font-bold text-[14px] transition-all disabled:opacity-40 disabled:cursor-not-allowed flex items-center justify-center gap-2"
                     >
                       {isAdminResetSubmitting ? (
                         <>
-                          <svg className="animate-spin h-5 w-5 text-white" fill="none" viewBox="0 0 24 24">
+                          <svg className="animate-spin h-5 w-5 text-[#0B1715]" fill="none" viewBox="0 0 24 24">
                             <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
                             <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
                           </svg>
