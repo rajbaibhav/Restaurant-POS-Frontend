@@ -51,10 +51,10 @@ const ChangePinModal: React.FC<ChangePinModalProps> = ({ token, onClose }) => {
 
   return (
     <div className="fixed inset-0 bg-[#0B1715]/65 z-[100] flex items-center justify-center p-4 backdrop-blur-sm transition-opacity duration-300">
-      <div className="bg-[#FFFFFF] rounded-2xl w-full max-w-md overflow-hidden shadow-2xl border border-[#D1EDE0] transform transition-transform duration-300 scale-100">
+      <div className="bg-[#D1FAE5] rounded-2xl w-full max-w-md overflow-hidden shadow-2xl border border-[#A7F3D0] transform transition-transform duration-300 scale-100">
         
         {/* Modal Header */}
-        <div className="relative p-6 border-b border-[#D1EDE0] bg-[#FFFFFF] flex items-center justify-between">
+        <div className="relative p-6 border-b border-[#A7F3D0] bg-[#D1FAE5] flex items-center justify-between">
           <div>
             <h3 className="text-[20px] font-bold text-[#0B1715] tracking-tight">Security Settings</h3>
             <p className="text-[13px] text-[#52746A] mt-0.5">Update your personal security PIN</p>
@@ -63,7 +63,7 @@ const ChangePinModal: React.FC<ChangePinModalProps> = ({ token, onClose }) => {
             type="button" 
             onClick={onClose} 
             disabled={success || isSubmitting}
-            className="w-8 h-8 bg-[#ECFDF5] rounded-full flex items-center justify-center text-[#0B1715] hover:bg-[#D1EDE0] transition-colors disabled:opacity-50"
+            className="w-8 h-8 bg-[#ECFDF5] rounded-full flex items-center justify-center text-[#0B1715] hover:bg-[#A7F3D0]/50 transition-colors disabled:opacity-50"
           >
             <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" />
@@ -108,7 +108,7 @@ const ChangePinModal: React.FC<ChangePinModalProps> = ({ token, onClose }) => {
                   maxLength={4}
                   required
                   autoFocus
-                  className="w-full h-12 bg-[#FFFFFF] border border-[#D1EDE0] text-[#0B1715] focus:border-[#06B6D4] focus:ring-2 focus:ring-[#06B6D4]/25 rounded-xl px-4 text-[18px] font-mono tracking-widest text-center outline-none transition-colors"
+                  className="w-full h-12 bg-[#ECFDF5] border border-[#A7F3D0] text-[#0B1715] focus:border-[#06B6D4] focus:ring-2 focus:ring-[#06B6D4]/25 rounded-xl px-4 text-[18px] font-mono tracking-widest text-center outline-none transition-colors"
                 />
               </div>
 
@@ -123,7 +123,7 @@ const ChangePinModal: React.FC<ChangePinModalProps> = ({ token, onClose }) => {
                   placeholder="••••"
                   maxLength={4}
                   required
-                  className="w-full h-12 bg-[#FFFFFF] border border-[#D1EDE0] text-[#0B1715] focus:border-[#06B6D4] focus:ring-2 focus:ring-[#06B6D4]/25 rounded-xl px-4 text-[18px] font-mono tracking-widest text-center outline-none transition-colors"
+                  className="w-full h-12 bg-[#ECFDF5] border border-[#A7F3D0] text-[#0B1715] focus:border-[#06B6D4] focus:ring-2 focus:ring-[#06B6D4]/25 rounded-xl px-4 text-[18px] font-mono tracking-widest text-center outline-none transition-colors"
                 />
               </div>
 
@@ -132,7 +132,7 @@ const ChangePinModal: React.FC<ChangePinModalProps> = ({ token, onClose }) => {
                   type="button"
                   onClick={onClose}
                   disabled={isSubmitting}
-                  className="flex-1 h-12 border border-[#D1EDE0] hover:bg-[#ECFDF5] text-[#52746A] hover:text-[#0B1715] rounded-full font-bold text-[14px] transition-colors disabled:opacity-50"
+                  className="flex-1 h-12 border border-[#A7F3D0] hover:bg-[#ECFDF5] text-[#52746A] hover:text-[#0B1715] rounded-full font-bold text-[14px] transition-colors disabled:opacity-50"
                 >
                   Cancel
                 </button>
