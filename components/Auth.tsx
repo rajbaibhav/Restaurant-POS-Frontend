@@ -4,7 +4,6 @@ import { login as backendLogin, register as backendRegister } from '../services/
 
 interface AuthProps {
   onLogin: (role: 'owner' | 'staff', token: string) => void;
-  staffMembers?: unknown[]; // kept for prop compatibility, not used
 }
 
 const Auth: React.FC<AuthProps> = ({ onLogin }) => {
@@ -45,6 +44,11 @@ const Auth: React.FC<AuthProps> = ({ onLogin }) => {
     try {
       const trimmedName = name.trim();
       const trimmedPin = pin.trim();
+      if (!/^\d{4}$/.test(trimmedPin)) {
+        setError('PIN must be exactly 4 digits.');
+        setIsProcessing(false);
+        return;
+      }
       const res = await backendRegister(trimmedName, trimmedPin);
       if (res && res.message) {
         setInfo(res.message);
@@ -75,14 +79,14 @@ const Auth: React.FC<AuthProps> = ({ onLogin }) => {
         <div className="flex items-center justify-center gap-3 mb-8">
           <button
             type="button"
-            onClick={() => { setMode('login'); setError(''); setInfo(''); }}
+            onClick={() => { setMode('login'); setPin(''); setError(''); setInfo(''); }}
             className={`px-5 py-3 rounded-full font-semibold transition ${mode === 'login' ? 'bg-[#0B1715] text-[#ECFDF5]' : 'bg-[#ECFDF5] text-[#52746A] border border-[#A7F3D0]'}`}
           >
             Login
           </button>
           <button
             type="button"
-            onClick={() => { setMode('register'); setError(''); setInfo(''); }}
+            onClick={() => { setMode('register'); setPin(''); setError(''); setInfo(''); }}
             className={`px-5 py-3 rounded-full font-semibold transition ${mode === 'register' ? 'bg-[#0B1715] text-[#ECFDF5]' : 'bg-[#ECFDF5] text-[#52746A] border border-[#A7F3D0]'}`}
           >
             Register
@@ -106,9 +110,13 @@ const Auth: React.FC<AuthProps> = ({ onLogin }) => {
             <div>
               <input
                 type="password"
+                inputMode="numeric"
+                maxLength={mode === 'register' ? 4 : undefined}
                 value={pin}
-                onChange={(e) => setPin(e.target.value)}
-                placeholder="PIN"
+                onChange={(e) =>
+                  setPin(mode === 'register' ? e.target.value.replace(/\D/g, '').slice(0, 4) : e.target.value)
+                }
+                placeholder={mode === 'register' ? '4-Digit PIN' : 'PIN'}
                 required
                 disabled={isProcessing}
                 className="w-full h-14 bg-[#ECFDF5] border border-[#A7F3D0] rounded-lg px-4 text-[16px] text-[#0B1715] placeholder-[#52746A]/60 focus:outline-none focus:border-[#06B6D4] focus:ring-1 focus:ring-[#06B6D4] transition-shadow disabled:opacity-50"
@@ -121,7 +129,7 @@ const Auth: React.FC<AuthProps> = ({ onLogin }) => {
 
           <button
             type="submit"
-            disabled={isProcessing || !name || !pin}
+            disabled={isProcessing || !name.trim() || (mode === 'register' ? pin.length !== 4 : !pin.trim())}
             className="w-full h-14 bg-[#06B6D4] hover:bg-[#0891B2] disabled:opacity-50 text-[#0B1715] rounded-full font-bold text-[16px] transition-colors flex items-center justify-center"
           >
             {isProcessing ? 'Processing...' : mode === 'login' ? 'Continue' : 'Create account'}
@@ -137,6 +145,7 @@ const Auth: React.FC<AuthProps> = ({ onLogin }) => {
               type="button"
               onClick={() => {
                 setMode(mode === 'login' ? 'register' : 'login');
+                setPin('');
                 setError('');
                 setInfo('');
               }}
