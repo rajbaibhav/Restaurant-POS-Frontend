@@ -21,6 +21,17 @@ const BluetoothPrinterModal: React.FC<BluetoothPrinterModalProps> = ({ isOpen, o
     return () => unsubscribe();
   }, []);
 
+  useEffect(() => {
+    if (!isOpen) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        onClose();
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isOpen, onClose]);
+
   if (!isOpen) return null;
 
   const isSupported = bluetoothPrinter.isSupported();
@@ -68,7 +79,13 @@ const BluetoothPrinterModal: React.FC<BluetoothPrinterModalProps> = ({ isOpen, o
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#0B1715]/50 backdrop-blur-sm animate-fade-in">
+    <div
+      onClick={onClose}
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="bluetooth-modal-title"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#0B1715]/50 backdrop-blur-sm animate-fade-in"
+    >
       <div 
         className="bg-[#D1FAE5] rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-2xl border border-[#A7F3D0] relative"
         onClick={(e) => e.stopPropagation()}
@@ -82,12 +99,13 @@ const BluetoothPrinterModal: React.FC<BluetoothPrinterModalProps> = ({ isOpen, o
               </svg>
             </div>
             <div>
-              <h3 className="text-[20px] font-bold text-[#0B1715] leading-tight">Bluetooth Printer</h3>
+              <h3 id="bluetooth-modal-title" className="text-[20px] font-bold text-[#0B1715] leading-tight">Bluetooth Printer</h3>
               <p className="text-[13px] text-[#52746A] font-medium">80mm Thermal Receipt Printer Setup</p>
             </div>
           </div>
           <button
             onClick={onClose}
+            aria-label="Close Bluetooth printer settings"
             className="w-10 h-10 rounded-full bg-[#ECFDF5] hover:bg-[#A7F3D0]/50 border border-[#A7F3D0] flex items-center justify-center text-[#0B1715] transition-colors"
           >
             <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -157,7 +175,7 @@ const BluetoothPrinterModal: React.FC<BluetoothPrinterModalProps> = ({ isOpen, o
               : 'bg-[#ECFDF5] text-[#0B1715] border border-[#06B6D4]'
           }`}>
             <span>{feedback.message}</span>
-            <button onClick={() => setFeedback(null)} className="ml-2 hover:opacity-75">
+            <button onClick={() => setFeedback(null)} aria-label="Dismiss message" className="ml-2 hover:opacity-75">
               <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" />
               </svg>

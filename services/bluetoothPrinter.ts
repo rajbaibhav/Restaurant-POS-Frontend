@@ -34,6 +34,7 @@ class BluetoothPrinterService {
   private device: BluetoothDevice | null = null;
   private characteristic: BluetoothRemoteGATTCharacteristic | null = null;
   private listeners: ((state: PrinterState) => void)[] = [];
+  private boundOnDisconnected = () => this.onDisconnected();
   private state: PrinterState = {
     isConnected: false,
     isConnecting: false,
@@ -84,6 +85,10 @@ class BluetoothPrinterService {
       return false;
     }
 
+    if (this.device) {
+      this.disconnect();
+    }
+
     this.state = { ...this.state, isConnecting: true, error: null };
     this.notify();
 
@@ -97,7 +102,7 @@ class BluetoothPrinterService {
       this.device = device;
       this.state.deviceName = device.name || 'Bluetooth Thermal Printer';
 
-      device.addEventListener('gattserverdisconnected', this.onDisconnected.bind(this));
+      device.addEventListener('gattserverdisconnected', this.boundOnDisconnected);
 
       // Connect to GATT server
       const server = await device.gatt!.connect();
@@ -159,6 +164,18 @@ class BluetoothPrinterService {
       this.notify();
       return true;
     } catch (err: unknown) {
+      if (this.device) {
+        this.device.removeEventListener('gattserverdisconnected', this.boundOnDisconnected);
+        if (this.device.gatt?.connected) {
+          try {
+            this.device.gatt.disconnect();
+          } catch {
+            // Ignore cleanup disconnect errors
+          }
+        }
+        this.device = null;
+        this.characteristic = null;
+      }
       const errorMsg = err instanceof Error ? err.message : 'Failed to connect to Bluetooth printer';
       this.state = {
         isConnected: false,
@@ -186,6 +203,7 @@ class BluetoothPrinterService {
   }
 
   private onDisconnected() {
+    this.device?.removeEventListener('gattserverdisconnected', this.boundOnDisconnected);
     this.device = null;
     this.characteristic = null;
     this.state = {
@@ -195,6 +213,15 @@ class BluetoothPrinterService {
       error: null,
     };
     this.notify();
+  }
+
+  private sanitizeEscPosText(text: string): string {
+    return text
+      .replace(/₹/g, 'Rs.')
+      .replace(/[–—]/g, '-')
+      .replace(/[‘’]/g, "'")
+      .replace(/[“”]/g, '"')
+      .replace(/[^\x20-\x7E\n\r\t]/g, '');
   }
 
   /**
@@ -231,7 +258,7 @@ class BluetoothPrinterService {
     };
 
     const appendText = (text: string) => {
-      chunks.push(encoder.encode(text));
+      chunks.push(encoder.encode(this.sanitizeEscPosText(text)));
     };
 
     // ESC/POS Commands
@@ -385,7 +412,7 @@ class BluetoothPrinterService {
     const encoder = new TextEncoder();
     const chunks: Uint8Array[] = [];
     const append = (...bytes: number[]) => chunks.push(new Uint8Array(bytes));
-    const appendText = (text: string) => chunks.push(encoder.encode(text));
+    const appendText = (text: string) => chunks.push(encoder.encode(this.sanitizeEscPosText(text)));
 
     append(0x1b, 0x40); // Init
     append(0x1b, 0x61, 0x01); // Center
