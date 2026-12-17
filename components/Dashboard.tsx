@@ -68,8 +68,10 @@ const Dashboard: React.FC<DashboardProps> = ({ tables, onTableClick, menuItems }
               </div>
               
               <div className="flex-1 flex flex-col justify-center my-2">
-                  {table.status === TableStatus.AVAILABLE ? (
-                    <p className="text-[12px] text-[#52746A] font-medium leading-tight">Ready for guests</p>
+                  {table.currentOrder.length === 0 ? (
+                    <p className="text-[12px] text-[#52746A] font-medium leading-tight">
+                      {table.status === TableStatus.RESERVED ? 'Reserved for VIP' : 'Ready for guests'}
+                    </p>
                   ) : (
                     <div>
                       <p className="text-[20px] sm:text-[24px] font-bold text-[#0B1715] leading-none mb-1">₹{total}</p>
@@ -79,7 +81,7 @@ const Dashboard: React.FC<DashboardProps> = ({ tables, onTableClick, menuItems }
               </div>
 
               <div className="flex gap-2 mt-auto shrink-0">
-                 {table.status === TableStatus.AVAILABLE ? (
+                 {table.currentOrder.length === 0 ? (
                    <button 
                      onClick={() => onTableClick(table.id, 'order')}
                      className="w-full bg-[#0B1715] hover:bg-[#172A25] text-[#ECFDF5] h-9 sm:h-10 rounded-full font-medium text-[12px] sm:text-[13px] transition-colors"
