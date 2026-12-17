@@ -1,19 +1,148 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { Table, Transaction, MenuItem } from '../types';
-import jsPDF from 'jspdf';
-import autoTable from 'jspdf-autotable';
+import { exportBillPdf } from '../utils/pdfExport';
+import { fetchRunningBill } from '../services/backendApi';
 import { bluetoothPrinter, PrinterState, ReceiptData } from '../services/bluetoothPrinter';
 import BluetoothPrinterModal from './BluetoothPrinterModal';
 import ReceiptPreviewModal from './ReceiptPreviewModal';
 
 interface BillingModuleProps {
   table: Table;
-  onFinalize: (transaction: Transaction) => void;
+  onFinalize: (transaction: Transaction) => Promise<void>;
   onBack: () => void;
   menuItems: MenuItem[];
+  token?: string | null;
 }
 
-const BillingModule: React.FC<BillingModuleProps> = ({ table, onFinalize, onBack, menuItems }) => {
+const SlideToConfirm: React.FC<{ onConfirm: () => void; disabled: boolean }> = ({ onConfirm, disabled }) => {
+  const [sliderPos, setSliderPos] = useState(0);
+  const [isDragging, setIsDragging] = useState(false);
+  const containerRef = useRef<HTMLDivElement>(null);
+  const sliderPosRef = useRef(0);
+  const isDraggingRef = useRef(false);
+  const onConfirmRef = useRef(onConfirm);
+  const disabledRef = useRef(disabled);
+
+  useEffect(() => {
+    onConfirmRef.current = onConfirm;
+  }, [onConfirm]);
+
+  useEffect(() => {
+    disabledRef.current = disabled;
+    if (!disabled && !isDraggingRef.current) {
+      sliderPosRef.current = 0;
+      setSliderPos(0);
+    }
+  }, [disabled]);
+
+  const handleStart = () => {
+    if (disabledRef.current) return;
+    isDraggingRef.current = true;
+    setIsDragging(true);
+  };
+
+  useEffect(() => {
+    if (!isDragging) return;
+
+    const handleMove = (clientX: number) => {
+      if (!isDraggingRef.current || !containerRef.current || disabledRef.current) return;
+      const rect = containerRef.current.getBoundingClientRect();
+      const thumbWidth = 56;
+      const maxPath = Math.max(0, rect.width - thumbWidth - 8);
+      const currentPos = Math.max(0, Math.min(clientX - rect.left - thumbWidth / 2, maxPath));
+
+      sliderPosRef.current = currentPos;
+      setSliderPos(currentPos);
+
+      if (maxPath > 0 && currentPos >= maxPath * 0.98) {
+        isDraggingRef.current = false;
+        setIsDragging(false);
+        sliderPosRef.current = maxPath;
+        setSliderPos(maxPath);
+        onConfirmRef.current();
+      }
+    };
+
+    const handleEnd = () => {
+      if (!isDraggingRef.current) return;
+      isDraggingRef.current = false;
+      setIsDragging(false);
+      const width = containerRef.current?.getBoundingClientRect().width || 0;
+      if (sliderPosRef.current < width * 0.8) {
+        sliderPosRef.current = 0;
+        setSliderPos(0);
+      }
+    };
+
+    const mouseMove = (e: MouseEvent) => handleMove(e.clientX);
+    const touchMove = (e: TouchEvent) => {
+      if (e.touches.length === 0) return;
+      handleMove(e.touches[0].clientX);
+    };
+
+    window.addEventListener('mousemove', mouseMove);
+    window.addEventListener('mouseup', handleEnd);
+    window.addEventListener('touchmove', touchMove);
+    window.addEventListener('touchend', handleEnd);
+    window.addEventListener('touchcancel', handleEnd);
+    return () => {
+      window.removeEventListener('mousemove', mouseMove);
+      window.removeEventListener('mouseup', handleEnd);
+      window.removeEventListener('touchmove', touchMove);
+      window.removeEventListener('touchend', handleEnd);
+      window.removeEventListener('touchcancel', handleEnd);
+    };
+  }, [isDragging]);
+
+  const maxPath = containerRef.current
+    ? Math.max(0, containerRef.current.getBoundingClientRect().width - 56 - 8)
+    : 0;
+  const progressPct = maxPath > 0 ? Math.min(100, Math.round((sliderPos / maxPath) * 100)) : 0;
+
+  return (
+    <div
+      ref={containerRef}
+      className={`relative h-16 bg-[#ECFDF5] border border-[#A7F3D0] rounded-full overflow-hidden flex items-center p-1 transition-opacity ${disabled ? 'opacity-50' : 'opacity-100'}`}
+    >
+      <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
+        <span className="text-[12px] font-bold uppercase tracking-widest text-[#52746A]">
+          Slide to Settle
+        </span>
+      </div>
+      <div
+        className="absolute left-0 top-0 bottom-0 bg-[#A7F3D0]/60 pointer-events-none transition-[width] duration-75"
+        style={{ width: sliderPos > 0 ? `${sliderPos + 56}px` : '0px' }}
+      ></div>
+      <div
+        role="slider"
+        tabIndex={disabled ? -1 : 0}
+        aria-label="Slide or press Enter to settle bill"
+        aria-disabled={disabled}
+        aria-valuemin={0}
+        aria-valuemax={100}
+        aria-valuenow={progressPct}
+        onMouseDown={handleStart}
+        onTouchStart={handleStart}
+        onKeyDown={(e) => {
+          if ((e.key === 'Enter' || e.key === ' ') && !disabled) {
+            e.preventDefault();
+            onConfirm();
+          }
+        }}
+        className="relative z-10 w-14 h-14 bg-[#06B6D4] hover:bg-[#0891B2] rounded-full shadow-[0_4px_12px_rgba(0,0,0,0.16)] flex items-center justify-center cursor-grab active:cursor-grabbing transition-transform duration-75 ease-out focus:outline-none focus:ring-2 focus:ring-[#064E3B]"
+        style={{ transform: `translateX(${sliderPos}px)` }}
+      >
+        {disabled ? (
+          <svg className="animate-spin h-5 w-5 text-[#0B1715]" fill="none" viewBox="0 0 24 24"><circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle><path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
+        ) : (
+          <svg className="w-5 h-5 text-[#0B1715]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M13 7l5 5m0 0l-5 5m5-5H6" /></svg>
+        )}
+      </div>
+    </div>
+  );
+};
+
+const BillingModule: React.FC<BillingModuleProps> = ({ table, onFinalize, onBack, menuItems, token }) => {
   const [paymentMethod, setPaymentMethod] = useState<'Cash' | 'Card' | 'UPI'>('UPI');
   const [isSettling, setIsSettling] = useState(false);
   const [printerState, setPrinterState] = useState<PrinterState>(bluetoothPrinter.getState());
@@ -21,23 +150,64 @@ const BillingModule: React.FC<BillingModuleProps> = ({ table, onFinalize, onBack
   const [isReceiptModalOpen, setIsReceiptModalOpen] = useState(false);
   const [isDirectPrinting, setIsDirectPrinting] = useState(false);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const [serverTotal, setServerTotal] = useState<number | null>(null);
+  const toastTimerRef = useRef<number | null>(null);
 
   useEffect(() => {
     const unsub = bluetoothPrinter.subscribe((state) => setPrinterState(state));
     return () => unsub();
   }, []);
 
-  const total = table.currentOrder.reduce((acc, orderItem) => {
+  useEffect(() => {
+    return () => {
+      if (toastTimerRef.current !== null) {
+        window.clearTimeout(toastTimerRef.current);
+      }
+    };
+  }, []);
+
+  const orderSignature = table.currentOrder.map((i) => `${i.menuItemId}:${i.quantity}`).join(',');
+
+  useEffect(() => {
+    let cancelled = false;
+    setServerTotal(null);
+    if (!token || table.currentOrder.length === 0) return;
+
+    fetchRunningBill(table.id, token)
+      .then((bill) => {
+        if (!cancelled && typeof bill?.total === 'number') {
+          setServerTotal(bill.total);
+        }
+      })
+      .catch(() => {
+        // Offline or transient error: fall back cleanly to localTotal
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [table.id, table.currentOrder.length, orderSignature, token]);
+
+  const localTotal = table.currentOrder.reduce((acc, orderItem) => {
     const menuInfo = menuItems.find(m => m.id === orderItem.menuItemId);
     return acc + (menuInfo?.price || 0) * orderItem.quantity;
   }, 0);
 
+  const total = serverTotal ?? localTotal;
+
   const showToast = (msg: string) => {
+    if (toastTimerRef.current !== null) {
+      window.clearTimeout(toastTimerRef.current);
+    }
     setToastMessage(msg);
-    setTimeout(() => setToastMessage(null), 3500);
+    toastTimerRef.current = window.setTimeout(() => {
+      setToastMessage(null);
+      toastTimerRef.current = null;
+    }, 3500);
   };
 
-  const handleCheckout = () => {
+  const handleCheckout = async () => {
+    if (isSettling) return;
     setIsSettling(true);
     const transaction: Transaction = {
       id: Math.random().toString(36).substring(7).toUpperCase(),
@@ -50,10 +220,14 @@ const BillingModule: React.FC<BillingModuleProps> = ({ table, onFinalize, onBack
       timestamp: new Date(),
       paymentMethod,
     };
-    
-    setTimeout(() => {
-      onFinalize(transaction);
-    }, 1200);
+
+    try {
+      await onFinalize(transaction);
+    } catch (err: unknown) {
+      showToast(err instanceof Error ? err.message : 'Settlement failed. Please retry.');
+    } finally {
+      setIsSettling(false);
+    }
   };
 
   const handleQuickBluetoothPrint = async () => {
@@ -76,8 +250,12 @@ const BillingModule: React.FC<BillingModuleProps> = ({ table, onFinalize, onBack
         date: new Date(),
       };
 
-      await bluetoothPrinter.printReceipt(receiptData);
-      showToast(`Receipt printed on ${printerState.deviceName || 'Thermal Printer'}!`);
+      const ok = await bluetoothPrinter.printReceipt(receiptData);
+      showToast(
+        ok
+          ? `Receipt printed on ${printerState.deviceName || 'Thermal Printer'}!`
+          : 'Bluetooth print cancelled or failed.'
+      );
     } catch (err: unknown) {
       showToast(err instanceof Error ? err.message : 'Printing failed. Check printer.');
     } finally {
@@ -85,136 +263,19 @@ const BillingModule: React.FC<BillingModuleProps> = ({ table, onFinalize, onBack
     }
   };
 
-  const handlePrintPDF = () => {
+  const handlePrintPDF = async () => {
     try {
-      const doc = new jsPDF();
-      const dateStr = new Date().toLocaleDateString();
-      const timeStr = new Date().toLocaleTimeString();
-
-      doc.setFontSize(22);
-      doc.setTextColor(15, 23, 42); 
-      doc.text("Eat & Park", 14, 22);
-      
-      doc.setFontSize(12);
-      doc.setTextColor(71, 85, 105); 
-      doc.text(`Invoice - Table ${table.id}`, 14, 30);
-      doc.text(`Date: ${dateStr} at ${timeStr}`, 14, 36);
-
-      const tableData = table.currentOrder.map(item => {
-        const menuInfo = menuItems.find(m => m.id === item.menuItemId);
-        const price = menuInfo?.price || 0;
-        return [
-          menuInfo?.name || 'Unknown Item',
-          item.quantity.toString(),
-          `Rs. ${price}`,
-          `Rs. ${price * item.quantity}`
-        ];
+      await exportBillPdf({
+        tableId: table.id,
+        items: table.currentOrder,
+        menuItems,
+        total,
+        paymentMethod,
       });
-
-      autoTable(doc, {
-        startY: 45,
-        head: [['Item Name', 'Qty', 'Rate', 'Amount']],
-        body: tableData,
-        theme: 'grid',
-        headStyles: { 
-          fillColor: [37, 99, 235], 
-          textColor: [255, 255, 255], 
-          fontSize: 10,
-          fontStyle: 'bold' 
-        },
-        bodyStyles: { 
-          fontSize: 10, 
-          textColor: [15, 23, 42] 
-        },
-        foot: [['', '', 'Total Amount (Incl. GST)', `Rs. ${Math.round(total)}`]],
-        footStyles: {
-          fillColor: [241, 245, 249],
-          textColor: [15, 23, 42],
-          fontStyle: 'bold',
-          fontSize: 12
-        }
-      });
-
-      doc.save(`EatNPark_Table${table.id}_Bill.pdf`);
     } catch (error) {
       console.error('Failed to print bill:', error);
-      alert('Failed to generate PDF. Please try again.');
+      showToast('Failed to generate PDF. Please try again.');
     }
-  };
-
-  const SlideToConfirm = ({ onConfirm, disabled }: { onConfirm: () => void, disabled: boolean }) => {
-    const [sliderPos, setSliderPos] = useState(0);
-    const containerRef = useRef<HTMLDivElement>(null);
-    const isDragging = useRef(false);
-
-    const handleStart = () => { if (!disabled) isDragging.current = true; };
-    
-    const handleMove = (clientX: number) => {
-      if (!isDragging.current || !containerRef.current) return;
-      const rect = containerRef.current.getBoundingClientRect();
-      const thumbWidth = 56; 
-      const maxPath = rect.width - thumbWidth - 8; 
-      const currentPos = Math.max(0, Math.min(clientX - rect.left - thumbWidth / 2, maxPath));
-      
-      setSliderPos(currentPos);
-
-      if (currentPos >= maxPath * 0.98) {
-        isDragging.current = false;
-        setSliderPos(maxPath);
-        onConfirm();
-      }
-    };
-
-    const handleEnd = () => {
-      isDragging.current = false;
-      if (sliderPos < (containerRef.current?.getBoundingClientRect().width || 0) * 0.8) {
-        setSliderPos(0);
-      }
-    };
-
-    useEffect(() => {
-      const mouseMove = (e: MouseEvent) => handleMove(e.clientX);
-      const touchMove = (e: TouchEvent) => handleMove(e.touches[0].clientX);
-      window.addEventListener('mousemove', mouseMove);
-      window.addEventListener('mouseup', handleEnd);
-      window.addEventListener('touchmove', touchMove);
-      window.addEventListener('touchend', handleEnd);
-      return () => {
-        window.removeEventListener('mousemove', mouseMove);
-        window.removeEventListener('mouseup', handleEnd);
-        window.removeEventListener('touchmove', touchMove);
-        window.removeEventListener('touchend', handleEnd);
-      };
-    }, [sliderPos]);
-
-    return (
-      <div 
-        ref={containerRef}
-        className={`relative h-16 bg-[#ECFDF5] border border-[#A7F3D0] rounded-full overflow-hidden flex items-center p-1 transition-opacity ${disabled ? 'opacity-50' : 'opacity-100'}`}
-      >
-        <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-          <span className="text-[12px] font-bold uppercase tracking-widest text-[#52746A]">
-            Slide to Settle
-          </span>
-        </div>
-        <div 
-          className="absolute inset-0 bg-[#A7F3D0]/60 transition-transform duration-300 pointer-events-none"
-          style={{ transform: `translateX(${sliderPos > 0 ? sliderPos - 100 : -100}%)` }}
-        ></div>
-        <div 
-          onMouseDown={handleStart}
-          onTouchStart={handleStart}
-          className="relative z-10 w-14 h-14 bg-[#06B6D4] hover:bg-[#0891B2] rounded-full shadow-[0_4px_12px_rgba(0,0,0,0.16)] flex items-center justify-center cursor-grab active:cursor-grabbing transition-transform duration-75 ease-out"
-          style={{ transform: `translateX(${sliderPos}px)` }}
-        >
-          {disabled ? (
-            <svg className="animate-spin h-5 w-5 text-[#0B1715]" fill="none" viewBox="0 0 24 24"><circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle><path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
-          ) : (
-            <svg className="w-5 h-5 text-[#0B1715]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M13 7l5 5m0 0l-5 5m5-5H6" /></svg>
-          )}
-        </div>
-      </div>
-    );
   };
 
   return (
@@ -230,6 +291,7 @@ const BillingModule: React.FC<BillingModuleProps> = ({ table, onFinalize, onBack
                 <div className="flex items-center gap-4">
                   <button 
                     onClick={onBack} 
+                    aria-label="Back to Floor Plan"
                     className="w-10 h-10 bg-[#ECFDF5] hover:bg-[#A7F3D0]/50 border border-[#A7F3D0] rounded-full flex items-center justify-center text-[#0B1715] transition-colors shrink-0 lg:hidden"
                   >
                     <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" /></svg>
@@ -287,7 +349,7 @@ const BillingModule: React.FC<BillingModuleProps> = ({ table, onFinalize, onBack
             
             <div className="flex justify-between items-center mb-6">
               <h3 className="text-[20px] font-bold text-[#0B1715]">Finalize Order</h3>
-              <button onClick={onBack} className="hidden lg:flex w-10 h-10 bg-[#ECFDF5] hover:bg-[#A7F3D0]/50 border border-[#A7F3D0] rounded-full items-center justify-center text-[#0B1715] transition-colors">
+              <button onClick={onBack} aria-label="Close billing" className="hidden lg:flex w-10 h-10 bg-[#ECFDF5] hover:bg-[#A7F3D0]/50 border border-[#A7F3D0] rounded-full items-center justify-center text-[#0B1715] transition-colors">
                 <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" /></svg>
               </button>
             </div>
