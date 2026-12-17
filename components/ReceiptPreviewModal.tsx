@@ -1,8 +1,7 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { Table, MenuItem } from '../types';
 import { bluetoothPrinter, PrinterState, ReceiptData } from '../services/bluetoothPrinter';
-import jsPDF from 'jspdf';
-import autoTable from 'jspdf-autotable';
+import { exportBillPdf } from '../utils/pdfExport';
 
 interface ReceiptPreviewModalProps {
   isOpen: boolean;
@@ -11,6 +10,8 @@ interface ReceiptPreviewModalProps {
   menuItems: MenuItem[];
   total: number;
   paymentMethod: 'Cash' | 'Card' | 'UPI';
+  invoiceId?: string;
+  timestamp?: Date;
   onOpenBluetoothModal?: () => void;
 }
 
@@ -21,6 +22,8 @@ const ReceiptPreviewModal: React.FC<ReceiptPreviewModalProps> = ({
   menuItems,
   total,
   paymentMethod,
+  invoiceId,
+  timestamp,
   onOpenBluetoothModal,
 }) => {
   const [printerState, setPrinterState] = useState<PrinterState>(bluetoothPrinter.getState());
@@ -32,20 +35,36 @@ const ReceiptPreviewModal: React.FC<ReceiptPreviewModalProps> = ({
     return () => unsub();
   }, []);
 
+  useEffect(() => {
+    if (isOpen) {
+      const handleKeyDown = (e: KeyboardEvent) => {
+        if (e.key === 'Escape') {
+          onClose();
+        }
+      };
+      window.addEventListener('keydown', handleKeyDown);
+      return () => window.removeEventListener('keydown', handleKeyDown);
+    }
+  }, [isOpen, onClose]);
+
+  const effectiveDate = useMemo(() => timestamp ?? new Date(), [timestamp, isOpen, table.id]);
+  const invoiceNum = useMemo(
+    () => invoiceId ?? `INV-T${table.id}-${Date.now().toString().slice(-4)}`,
+    [invoiceId, isOpen, table.id]
+  );
+
   if (!isOpen) return null;
 
-  const currentDate = new Date();
-  const dateStr = currentDate.toLocaleDateString('en-IN', {
+  const dateStr = effectiveDate.toLocaleDateString('en-IN', {
     day: '2-digit',
     month: 'short',
     year: 'numeric',
   });
-  const timeStr = currentDate.toLocaleTimeString('en-IN', {
+  const timeStr = effectiveDate.toLocaleTimeString('en-IN', {
     hour: '2-digit',
     minute: '2-digit',
     hour12: true,
   });
-  const invoiceNum = `INV-T${table.id}-${Date.now().toString().slice(-4)}`;
 
   const receiptData: ReceiptData = {
     tableId: table.id,
@@ -55,7 +74,7 @@ const ReceiptPreviewModal: React.FC<ReceiptPreviewModalProps> = ({
     subtotal: total,
     total: total,
     paymentMethod: paymentMethod,
-    date: currentDate,
+    date: effectiveDate,
   };
 
   const handleBluetoothPrint = async () => {
@@ -70,7 +89,14 @@ const ReceiptPreviewModal: React.FC<ReceiptPreviewModalProps> = ({
         }
       }
 
-      await bluetoothPrinter.printReceipt(receiptData);
+      const ok = await bluetoothPrinter.printReceipt(receiptData);
+      if (!ok) {
+        setFeedback({
+          type: 'error',
+          message: 'Failed to print receipt via Bluetooth. Check printer connection.',
+        });
+        return;
+      }
       setFeedback({
         type: 'success',
         message: 'Receipt sent to Bluetooth thermal printer!',
@@ -89,61 +115,30 @@ const ReceiptPreviewModal: React.FC<ReceiptPreviewModalProps> = ({
     window.print();
   };
 
-  const handleDownloadPDF = () => {
+  const handleDownloadPDF = async () => {
     try {
-      const doc = new jsPDF();
-      doc.setFontSize(22);
-      doc.setTextColor(15, 23, 42);
-      doc.text('Eat & Park', 14, 22);
-
-      doc.setFontSize(12);
-      doc.setTextColor(71, 85, 105);
-      doc.text(`Invoice - Table ${table.id} (${invoiceNum})`, 14, 30);
-      doc.text(`Date: ${dateStr} at ${timeStr} | Payment: ${paymentMethod}`, 14, 36);
-
-      const tableData = table.currentOrder.map((item) => {
-        const menuInfo = menuItems.find((m) => m.id === item.menuItemId);
-        const price = menuInfo?.price || 0;
-        return [
-          menuInfo?.name || 'Unknown Item',
-          item.quantity.toString(),
-          `Rs. ${price}`,
-          `Rs. ${price * item.quantity}`,
-        ];
+      await exportBillPdf({
+        tableId: table.id,
+        items: table.currentOrder,
+        menuItems,
+        total,
+        invoiceId: invoiceNum,
+        date: effectiveDate,
+        paymentMethod,
       });
-
-      autoTable(doc, {
-        startY: 45,
-        head: [['Item Name', 'Qty', 'Rate', 'Amount']],
-        body: tableData,
-        theme: 'grid',
-        headStyles: {
-          fillColor: [37, 99, 235],
-          textColor: [255, 255, 255],
-          fontSize: 10,
-          fontStyle: 'bold',
-        },
-        bodyStyles: {
-          fontSize: 10,
-          textColor: [15, 23, 42],
-        },
-        foot: [['', '', 'Total Amount (Incl. GST)', `Rs. ${Math.round(total)}`]],
-        footStyles: {
-          fillColor: [241, 245, 249],
-          textColor: [15, 23, 42],
-          fontStyle: 'bold',
-          fontSize: 12,
-        },
-      });
-
-      doc.save(`EatNPark_Table${table.id}_${invoiceNum}.pdf`);
     } catch {
-      alert('Failed to generate PDF.');
+      setFeedback({ type: 'error', message: 'Failed to generate PDF.' });
     }
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#0B1715]/60 backdrop-blur-sm animate-fade-in overflow-y-auto">
+    <div
+      onClick={onClose}
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="receipt-modal-title"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#0B1715]/60 backdrop-blur-sm animate-fade-in overflow-y-auto"
+    >
       <div 
         className="bg-[#D1FAE5] rounded-3xl max-w-xl w-full p-6 sm:p-8 shadow-2xl border border-[#A7F3D0] relative my-8"
         onClick={(e) => e.stopPropagation()}
@@ -151,11 +146,12 @@ const ReceiptPreviewModal: React.FC<ReceiptPreviewModalProps> = ({
         {/* Header */}
         <div className="flex items-center justify-between pb-4 border-b border-[#A7F3D0] mb-5">
           <div>
-            <h3 className="text-[20px] font-bold text-[#0B1715]">Receipt & Print Options</h3>
+            <h3 id="receipt-modal-title" className="text-[20px] font-bold text-[#0B1715]">Receipt & Print Options</h3>
             <p className="text-[13px] text-[#52746A]">80mm Thermal Receipt • Table {table.id}</p>
           </div>
           <button
             onClick={onClose}
+            aria-label="Close receipt preview"
             className="w-10 h-10 rounded-full bg-[#ECFDF5] hover:bg-[#A7F3D0]/50 border border-[#A7F3D0] flex items-center justify-center text-[#0B1715] transition-colors"
           >
             <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -172,7 +168,7 @@ const ReceiptPreviewModal: React.FC<ReceiptPreviewModalProps> = ({
               : 'bg-[#FEF2F2] text-[#991B1B] border border-[#FECACA]'
           }`}>
             <span>{feedback.message}</span>
-            <button onClick={() => setFeedback(null)} className="ml-2 hover:opacity-75">
+            <button onClick={() => setFeedback(null)} aria-label="Dismiss message" className="ml-2 hover:opacity-75">
               <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" />
               </svg>

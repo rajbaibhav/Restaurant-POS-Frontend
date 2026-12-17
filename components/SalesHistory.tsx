@@ -1,8 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { Transaction, MenuItem, TableStatus } from '../types';
-import jsPDF from 'jspdf';
-import autoTable from 'jspdf-autotable';
-import { fetchBillRegistry } from '../services/api';
+import { fetchBillRegistry } from '../services/backendApi';
+import { getLocalYMD, formatDisplayDate, mapTransaction } from '../utils/formatters';
+import { exportRegistryPdf } from '../utils/pdfExport';
 import ReceiptPreviewModal from './ReceiptPreviewModal';
 
 interface SalesHistoryProps {
@@ -10,40 +10,9 @@ interface SalesHistoryProps {
   menuItems: MenuItem[];
 }
 
-const getLocalYMD = (d: Date) => {
-  const date = new Date(d);
-  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
-};
-
-const formatDisplayDate = (ymd: string) => {
-  const [y, m, d] = ymd.split('-').map(Number);
-  return new Date(y, m - 1, d).toLocaleDateString('en-IN', {
-    day: '2-digit',
-    month: 'short',
-    year: 'numeric',
-  });
-};
-
-const mapApiTransaction = (raw: Record<string, unknown>): Transaction => {
-  const items = (raw.items as Array<{ menuItemId?: { _id?: string }; quantity: number }>) || [];
-  return {
-    id: String(raw.receiptId || raw._id),
-    tableId: Number(raw.tableId),
-    items: items.map((item) => ({
-      menuItemId: String(item.menuItemId?._id || item.menuItemId),
-      quantity: item.quantity,
-    })),
-    subtotal: Number(raw.subtotal),
-    tax: 0,
-    serviceCharge: 0,
-    total: Number(raw.total),
-    timestamp: new Date(String(raw.createdAt)),
-    paymentMethod: raw.paymentMethod as Transaction['paymentMethod'],
-  };
-};
-
 const SalesHistory: React.FC<SalesHistoryProps> = ({ transactions, menuItems }) => {
   const [isExporting, setIsExporting] = useState(false);
+  const [exportError, setExportError] = useState<string | null>(null);
   const [registryDate, setRegistryDate] = useState(getLocalYMD(new Date()));
   const [todayTransactions, setTodayTransactions] = useState<Transaction[]>([]);
   const [reprintTx, setReprintTx] = useState<Transaction | null>(null);
@@ -63,9 +32,7 @@ const SalesHistory: React.FC<SalesHistoryProps> = ({ transactions, menuItems }) 
     fetchBillRegistry(token)
       .then((data) => {
         setRegistryDate(data.date);
-        setTodayTransactions(
-          (data.transactions as Record<string, unknown>[]).map(mapApiTransaction)
-        );
+        setTodayTransactions(data.transactions.map(mapTransaction));
       })
       .catch(() => {
         setTodayTransactions(localToday);
@@ -80,73 +47,20 @@ const SalesHistory: React.FC<SalesHistoryProps> = ({ transactions, menuItems }) 
     0
   );
 
-  const handleExportPDF = () => {
+  const handleExportPDF = async () => {
     setIsExporting(true);
-    
+    setExportError(null);
+
     try {
-      const doc = new jsPDF();
-      const dateStr = new Date().toLocaleDateString();
-      const timeStr = new Date().toLocaleTimeString();
-
-      doc.setFontSize(22);
-      doc.setTextColor(15, 23, 42);
-      doc.text("Eat & Park POS", 14, 22);
-      
-      doc.setFontSize(12);
-      doc.setTextColor(71, 85, 105);
-      doc.text('Daily Sales Registry Report', 14, 30);
-      doc.text(`Generated: ${dateStr} at ${timeStr}`, 14, 36);
-
-      doc.setDrawColor(226, 232, 240);
-      doc.setFillColor(241, 245, 249);
-      doc.roundedRect(14, 45, 182, 30, 3, 3, 'FD');
-      
-      doc.setFontSize(10);
-      doc.setTextColor(71, 85, 105);
-      doc.text('TOTAL REVENUE (INCL.)', 20, 55);
-      doc.text('PAYMENTS DONE', 80, 55);
-      doc.text('ITEMS SERVED', 140, 55);
-      
-      doc.setFontSize(16);
-      doc.setTextColor(15, 23, 42);
-      doc.text(`INR ${Math.round(totalRevenue)}`, 20, 65);
-      doc.text(`${totalPaymentsDone}`, 80, 65);
-      doc.text(`${totalItemsServed}`, 140, 65);
-
-      const tableData = [...todayTransactions].reverse().map(tx => [
-        `#${tx.id}`,
-        `Table ${tx.tableId}`,
-        tx.timestamp.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-        tx.paymentMethod,
-        `Rs. ${Math.round(tx.total)}`
-      ]);
-
-      autoTable(doc, {
-        startY: 85,
-        head: [['Invoice ID', 'Table', 'Time', 'Method', 'Total Amount']],
-        body: tableData,
-        theme: 'grid',
-        headStyles: { 
-          fillColor: [37, 99, 235], 
-          textColor: [255, 255, 255], 
-          fontSize: 10,
-          fontStyle: 'bold' 
-        },
-        bodyStyles: { 
-          fontSize: 10, 
-          textColor: [15, 23, 42] 
-        },
-        alternateRowStyles: { 
-          fillColor: [241, 245, 249] 
-        },
-        margin: { top: 85 }
+      await exportRegistryPdf({
+        transactions: todayTransactions,
+        totalRevenue,
+        totalPaymentsDone,
+        totalItemsServed,
       });
-
-      const fileName = `EatNPark_Registry_${dateStr.replace(/\//g, '-')}.pdf`;
-      doc.save(fileName);
     } catch (error) {
       console.error('PDF Export Failed:', error);
-      alert('Failed to generate PDF. Please try again.');
+      setExportError('Failed to generate PDF. Please try again.');
     } finally {
       setIsExporting(false);
     }
@@ -185,6 +99,22 @@ const SalesHistory: React.FC<SalesHistoryProps> = ({ transactions, menuItems }) 
           <span>Daily PDF Report</span>
         </button>
       </div>
+
+      {exportError && (
+        <div className="bg-[#FEF2F2] border border-[#FECACA] text-[#991B1B] rounded-xl p-3.5 text-[13px] font-medium flex items-center justify-between">
+          <span>{exportError}</span>
+          <button
+            type="button"
+            onClick={() => setExportError(null)}
+            aria-label="Dismiss error"
+            className="ml-3 hover:opacity-75 shrink-0"
+          >
+            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+      )}
       
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 shrink-0">
         <div className="bg-[#D1FAE5] p-5 rounded-xl border border-[#A7F3D0] shadow-[0_4px_16px_rgba(0,0,0,0.04)]">
@@ -275,6 +205,8 @@ const SalesHistory: React.FC<SalesHistoryProps> = ({ transactions, menuItems }) 
           menuItems={menuItems}
           total={reprintTx.total}
           paymentMethod={reprintTx.paymentMethod}
+          invoiceId={reprintTx.id}
+          timestamp={reprintTx.timestamp}
         />
       )}
     </div>
