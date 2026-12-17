@@ -1,5 +1,5 @@
-import React, { useState, useMemo, useEffect } from 'react';
-import { Transaction, Table, TableStatus, MenuItem } from '../types';
+import React, { useState, useMemo, useEffect, useRef } from 'react';
+import { Transaction, Table, TableStatus, MenuItem, MenuStatus } from '../types';
 import SoldItemsLogs from './SoldItemsLogs';
 import {
   fetchAllUsers,
@@ -8,6 +8,7 @@ import {
   updateMenuItemStatus,
   addMenuItemApi,
 } from '../services/backendApi';
+import { getLocalYMD, mapMenuItem } from '../utils/formatters';
 
 interface BackendUser {
   _id: string;
@@ -23,8 +24,6 @@ interface AdminDashboardProps {
   menuItems: MenuItem[];
   setMenuItems: React.Dispatch<React.SetStateAction<MenuItem[]>>;
 }
-
-type MenuStatus = 'current' | 'pending' | 'not_selling';
 
 const AdminDashboard: React.FC<AdminDashboardProps> = ({ 
   transactions, tables, menuItems, setMenuItems 
@@ -46,11 +45,56 @@ const AdminDashboard: React.FC<AdminDashboardProps> = ({
   const [adminResetError, setAdminResetError] = useState<string | null>(null);
   const [adminResetSuccess, setAdminResetSuccess] = useState(false);
   const [isAdminResetSubmitting, setIsAdminResetSubmitting] = useState(false);
-  
-  const getLocalYMD = (d: Date) => {
-    const date = new Date(d);
-    return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+  const [adminToast, setAdminToast] = useState<{ type: 'success' | 'error' | 'info'; message: string } | null>(null);
+  const toastTimeoutRef = useRef<number | null>(null);
+
+  const showAdminToast = (type: 'success' | 'error' | 'info', message: string) => {
+    setAdminToast({ type, message });
+    if (toastTimeoutRef.current !== null) {
+      window.clearTimeout(toastTimeoutRef.current);
+    }
+    toastTimeoutRef.current = window.setTimeout(() => {
+      setAdminToast(null);
+      toastTimeoutRef.current = null;
+    }, 4000);
   };
+
+  useEffect(() => {
+    return () => {
+      if (toastTimeoutRef.current !== null) {
+        window.clearTimeout(toastTimeoutRef.current);
+      }
+    };
+  }, []);
+
+  const closeResetPinModal = () => {
+    if (adminResetSuccess || isAdminResetSubmitting) return;
+    setResetPinUser(null);
+    setAdminNewPin('');
+    setAdminConfirmPin('');
+    setAdminResetError(null);
+  };
+
+  useEffect(() => {
+    if (isLogsOpen) return;
+    if (!resetPinUser && !isMenuModalOpen && !isStaffModalOpen && !isTableModalOpen) return;
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      if (resetPinUser) {
+        closeResetPinModal();
+      } else if (isMenuModalOpen) {
+        setIsMenuModalOpen(false);
+      } else if (isStaffModalOpen) {
+        setIsStaffModalOpen(false);
+      } else if (isTableModalOpen) {
+        setIsTableModalOpen(false);
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isLogsOpen, resetPinUser, isMenuModalOpen, isStaffModalOpen, isTableModalOpen, adminResetSuccess, isAdminResetSubmitting]);
 
   const [filterDate, setFilterDate] = useState(getLocalYMD(new Date()));
   
@@ -86,7 +130,7 @@ const AdminDashboard: React.FC<AdminDashboardProps> = ({
   const handleAddStaff = (e: React.FormEvent) => {
     e.preventDefault();
     // Staff creation is handled via /auth/register — not directly from admin panel.
-    alert('To add staff, ask them to register via the login screen. Then approve them here.');
+    showAdminToast('info', 'To add staff, ask them to register via the login screen. Then approve them here.');
   };
 
   const toggleStaffAccess = async (id: string, currentStatus: 'approved' | 'pending') => {
@@ -99,7 +143,7 @@ const AdminDashboard: React.FC<AdminDashboardProps> = ({
         prev.map(s => s._id === id ? { ...s, status: newStatus } : s)
       );
     } catch {
-      alert('Failed to update staff access.');
+      showAdminToast('error', 'Failed to update staff access.');
     }
   };
 
@@ -111,7 +155,7 @@ const AdminDashboard: React.FC<AdminDashboardProps> = ({
       await apiDeleteUser(id, token);
       setStaffMembers(prev => prev.filter(s => s._id !== id));
     } catch {
-      alert('Failed to delete staff member.');
+      showAdminToast('error', 'Failed to delete staff member.');
     }
   };
 
@@ -143,8 +187,8 @@ const AdminDashboard: React.FC<AdminDashboardProps> = ({
         setAdminConfirmPin('');
         setAdminResetSuccess(false);
       }, 1500);
-    } catch (err: any) {
-      setAdminResetError(err.message || 'Failed to reset PIN. Please try again.');
+    } catch (err: unknown) {
+      setAdminResetError(err instanceof Error ? err.message : 'Failed to reset PIN. Please try again.');
     } finally {
       setIsAdminResetSubmitting(false);
     }
@@ -157,7 +201,7 @@ const AdminDashboard: React.FC<AdminDashboardProps> = ({
       await updateMenuItemStatus(id, newStatus, token);
       setMenuItems(prev => prev.map(item => item.id === id ? { ...item, status: newStatus } : item));
     } catch {
-      alert('Failed to update menu item status.');
+      showAdminToast('error', 'Failed to update menu item status.');
     }
   };
 
@@ -175,20 +219,18 @@ const AdminDashboard: React.FC<AdminDashboardProps> = ({
     formData.append('isAvailable', 'true');
     try {
       const created = await addMenuItemApi(formData, token);
+      const createdId = String(created._id);
+      await updateMenuItemStatus(createdId, 'pending', token);
       const newItem: MenuItem = {
-        id: created._id,
-        name: created.name,
-        price: created.price,
-        category: created.category,
-        isVeg: created.isVeg,
-        image: created.image || 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=200&q=80',
+        ...mapMenuItem(created),
+        price: Number(created.price),
         status: 'pending',
       };
       setMenuItems(prev => [newItem, ...prev]);
       setNewItemName(''); setNewItemPrice(''); setNewItemCategory(''); setNewItemIsVeg(true);
-      alert('Added to Pending list!');
+      showAdminToast('success', 'Added to Pending list!');
     } catch {
-      alert('Failed to add menu item. Ensure you are connected to the backend.');
+      showAdminToast('error', 'Failed to add menu item. Ensure you are connected to the backend.');
     }
   };
 
@@ -197,13 +239,12 @@ const AdminDashboard: React.FC<AdminDashboardProps> = ({
   const currentMenuItems = menuItems.filter(m => m.status === 'current');
   const searchedCurrentItems = currentMenuItems.filter(item => item.name.toLowerCase().includes(menuSearchQuery.toLowerCase()) || item.category.toLowerCase().includes(menuSearchQuery.toLowerCase()));
   const searchedCategories = Array.from(new Set(searchedCurrentItems.map(m => m.category)));
-  const existingAllCategories = Array.from(new Set(menuItems.map(m => m.category)));
 
   const tableAnalytics = useMemo(() => {
     const isToday = filterDate === todayYMD;
     let dayTotalRevenue = 0;
-    const stats = Array.from({ length: 6 }, (_, i) => {
-        const tableId = i + 1;
+    const stats = [...tables].sort((a, b) => a.id - b.id).map((liveTable) => {
+        const tableId = liveTable.id;
         let collectedRev = 0, liveRev = 0, totalItems = 0;
         const itemsMap: Record<string, number> = {};
         const dayTxs = transactions.filter(tx => tx.tableId === tableId && getLocalYMD(tx.timestamp) === filterDate);
@@ -217,16 +258,13 @@ const AdminDashboard: React.FC<AdminDashboardProps> = ({
             });
         });
 
-        if (isToday) {
-            const liveTable = tables.find(t => t.id === tableId);
-            if (liveTable && liveTable.currentOrder.length > 0) {
-                liveTable.currentOrder.forEach(item => {
-                    totalItems += item.quantity;
-                    const menuInfo = menuItems.find(m => m.id === item.menuItemId);
-                    itemsMap[menuInfo?.name || 'Unknown'] = (itemsMap[menuInfo?.name || 'Unknown'] || 0) + item.quantity;
-                    liveRev += (menuInfo?.price || 0) * item.quantity;
-                });
-            }
+        if (isToday && liveTable.currentOrder.length > 0) {
+            liveTable.currentOrder.forEach(item => {
+                totalItems += item.quantity;
+                const menuInfo = menuItems.find(m => m.id === item.menuItemId);
+                itemsMap[menuInfo?.name || 'Unknown'] = (itemsMap[menuInfo?.name || 'Unknown'] || 0) + item.quantity;
+                liveRev += (menuInfo?.price || 0) * item.quantity;
+            });
         }
         return { tableId, collectedRev, liveRev, totalItems, itemsMap };
     });
@@ -289,14 +327,23 @@ const AdminDashboard: React.FC<AdminDashboardProps> = ({
       )}
 
       {isMenuModalOpen && (
-        <div className="fixed inset-0 bg-[#0B1715]/50 z-50 flex items-center justify-center p-4">
-          <div className="bg-[#D1FAE5] border border-[#A7F3D0] rounded-2xl w-full max-w-6xl h-[90dvh] flex flex-col min-h-0 overflow-hidden shadow-2xl">
+        <div
+          onClick={() => setIsMenuModalOpen(false)}
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="menu-config-title"
+          className="fixed inset-0 bg-[#0B1715]/50 z-50 flex items-center justify-center p-4"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="bg-[#D1FAE5] border border-[#A7F3D0] rounded-2xl w-full max-w-6xl h-[90dvh] flex flex-col min-h-0 overflow-hidden shadow-2xl"
+          >
             
             <div className="relative p-6 border-b border-[#A7F3D0] flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4 bg-[#D1FAE5] shrink-0">
                <div className="pr-10 sm:pr-0">
-                  <h3 className="text-[24px] font-bold text-[#0B1715] tracking-tight">Menu Configuration</h3>
+                  <h3 id="menu-config-title" className="text-[24px] font-bold text-[#0B1715] tracking-tight">Menu Configuration</h3>
                </div>
-               <button onClick={() => setIsMenuModalOpen(false)} className="absolute top-6 right-6 sm:static shrink-0 w-10 h-10 bg-[#ECFDF5] border border-[#A7F3D0] rounded-full flex items-center justify-center text-[#0B1715] hover:bg-[#A7F3D0]/50 transition-colors">
+               <button onClick={() => setIsMenuModalOpen(false)} aria-label="Close menu configuration" className="absolute top-6 right-6 sm:static shrink-0 w-10 h-10 bg-[#ECFDF5] border border-[#A7F3D0] rounded-full flex items-center justify-center text-[#0B1715] hover:bg-[#A7F3D0]/50 transition-colors">
                   <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" /></svg>
                </button>
             </div>
@@ -459,15 +506,24 @@ const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
       {/* --- STAFF MANAGEMENT MODAL --- */}
       {isStaffModalOpen && (
-        <div className="fixed inset-0 bg-[#0B1715]/50 z-50 flex items-center justify-center p-4">
-          <div className="bg-[#D1FAE5] border border-[#A7F3D0] rounded-2xl w-full max-w-4xl h-[90dvh] flex flex-col min-h-0 overflow-hidden shadow-2xl">
+        <div
+          onClick={() => setIsStaffModalOpen(false)}
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="staff-mgmt-title"
+          className="fixed inset-0 bg-[#0B1715]/50 z-50 flex items-center justify-center p-4"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="bg-[#D1FAE5] border border-[#A7F3D0] rounded-2xl w-full max-w-4xl h-[90dvh] flex flex-col min-h-0 overflow-hidden shadow-2xl"
+          >
             
             {/* STANDARDIZED HEADER */}
             <div className="relative p-6 border-b border-[#A7F3D0] flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4 bg-[#D1FAE5] shrink-0">
                <div className="pr-10 sm:pr-0">
-                 <h3 className="text-[24px] font-bold text-[#0B1715] tracking-tight">Staff Management</h3>
+                 <h3 id="staff-mgmt-title" className="text-[24px] font-bold text-[#0B1715] tracking-tight">Staff Management</h3>
                </div>
-               <button onClick={() => setIsStaffModalOpen(false)} className="absolute top-6 right-6 sm:static shrink-0 w-10 h-10 bg-[#ECFDF5] border border-[#A7F3D0] rounded-full flex items-center justify-center text-[#0B1715] hover:bg-[#A7F3D0]/50 transition-colors">
+               <button onClick={() => setIsStaffModalOpen(false)} aria-label="Close staff management" className="absolute top-6 right-6 sm:static shrink-0 w-10 h-10 bg-[#ECFDF5] border border-[#A7F3D0] rounded-full flex items-center justify-center text-[#0B1715] hover:bg-[#A7F3D0]/50 transition-colors">
                   <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" /></svg>
                </button>
             </div>
@@ -529,18 +585,27 @@ const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
       {/* --- TABLE ANALYTICS MODAL --- */}
       {isTableModalOpen && (
-        <div className="fixed inset-0 bg-[#0B1715]/50 z-50 flex items-center justify-center p-4">
-          <div className="bg-[#D1FAE5] border border-[#A7F3D0] rounded-2xl w-full max-w-6xl h-[90dvh] flex flex-col min-h-0 overflow-hidden shadow-2xl">
+        <div
+          onClick={() => setIsTableModalOpen(false)}
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="table-insights-title"
+          className="fixed inset-0 bg-[#0B1715]/50 z-50 flex items-center justify-center p-4"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="bg-[#D1FAE5] border border-[#A7F3D0] rounded-2xl w-full max-w-6xl h-[90dvh] flex flex-col min-h-0 overflow-hidden shadow-2xl"
+          >
             
             {/* STANDARDIZED HEADER */}
             <div className="relative p-6 border-b border-[#A7F3D0] flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4 bg-[#D1FAE5] shrink-0">
                <div className="pr-10 sm:pr-0">
-                  <h3 className="text-[24px] font-bold text-[#0B1715] tracking-tight">Table Insights</h3>
+                  <h3 id="table-insights-title" className="text-[24px] font-bold text-[#0B1715] tracking-tight">Table Insights</h3>
                </div>
                <div className="flex gap-4 items-center">
                   <input type="date" value={filterDate} onChange={(e) => setFilterDate(e.target.value)} max={todayYMD} className="w-full sm:w-auto h-10 px-4 bg-[#ECFDF5] border border-[#A7F3D0] text-[#0B1715] focus:border-[#06B6D4] rounded-lg text-[14px] font-medium outline-none"/>
                </div>
-               <button onClick={() => setIsTableModalOpen(false)} className="absolute top-6 right-6 sm:static shrink-0 w-10 h-10 bg-[#ECFDF5] border border-[#A7F3D0] rounded-full flex items-center justify-center text-[#0B1715] hover:bg-[#A7F3D0]/50 transition-colors">
+               <button onClick={() => setIsTableModalOpen(false)} aria-label="Close table insights" className="absolute top-6 right-6 sm:static shrink-0 w-10 h-10 bg-[#ECFDF5] border border-[#A7F3D0] rounded-full flex items-center justify-center text-[#0B1715] hover:bg-[#A7F3D0]/50 transition-colors">
                   <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" /></svg>
                </button>
             </div>
@@ -586,24 +651,29 @@ const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
       {/* --- ADMIN STAFF RESET PIN MODAL --- */}
       {resetPinUser && (
-        <div className="fixed inset-0 bg-[#0B1715]/65 z-[110] flex items-center justify-center p-4 backdrop-blur-sm animate-fade-in">
-          <div className="bg-[#D1FAE5] rounded-2xl w-full max-w-md overflow-hidden shadow-2xl border border-[#A7F3D0] transform scale-100 transition-all duration-300">
+        <div
+          onClick={closeResetPinModal}
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="reset-pin-title"
+          className="fixed inset-0 bg-[#0B1715]/65 z-[110] flex items-center justify-center p-4 backdrop-blur-sm animate-fade-in"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="bg-[#D1FAE5] rounded-2xl w-full max-w-md overflow-hidden shadow-2xl border border-[#A7F3D0] transform scale-100 transition-all duration-300"
+          >
             
             {/* Modal Header */}
             <div className="relative p-6 border-b border-[#A7F3D0] bg-[#D1FAE5] flex items-center justify-between">
               <div>
-                <h3 className="text-[20px] font-bold text-[#0B1715] tracking-tight">Reset Staff PIN</h3>
+                <h3 id="reset-pin-title" className="text-[20px] font-bold text-[#0B1715] tracking-tight">Reset Staff PIN</h3>
                 <p className="text-[13px] text-[#52746A] mt-0.5">Reset security PIN for {resetPinUser.name}</p>
               </div>
               <button 
                 type="button" 
-                onClick={() => {
-                  setResetPinUser(null);
-                  setAdminNewPin('');
-                  setAdminConfirmPin('');
-                  setAdminResetError(null);
-                }} 
+                onClick={closeResetPinModal} 
                 disabled={adminResetSuccess || isAdminResetSubmitting}
+                aria-label="Close reset PIN modal"
                 className="w-8 h-8 bg-[#ECFDF5] rounded-full flex items-center justify-center text-[#0B1715] hover:bg-[#A7F3D0]/50 transition-colors disabled:opacity-50"
               >
                 <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -677,12 +747,7 @@ const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   <div className="pt-2 flex gap-3">
                     <button
                       type="button"
-                      onClick={() => {
-                        setResetPinUser(null);
-                        setAdminNewPin('');
-                        setAdminConfirmPin('');
-                        setAdminResetError(null);
-                      }}
+                      onClick={closeResetPinModal}
                       disabled={isAdminResetSubmitting}
                       className="flex-1 h-12 border border-[#A7F3D0] hover:bg-[#ECFDF5] text-[#52746A] hover:text-[#0B1715] rounded-full font-bold text-[14px] transition-colors disabled:opacity-50"
                     >
@@ -710,6 +775,41 @@ const AdminDashboard: React.FC<AdminDashboardProps> = ({
               )}
             </div>
           </div>
+        </div>
+      )}
+      {adminToast && (
+        <div
+          role="status"
+          aria-live="polite"
+          className="fixed bottom-6 right-6 z-[120] max-w-md bg-[#0B1715] text-[#ECFDF5] border border-[#172A25] rounded-full px-5 py-3 shadow-2xl flex items-center gap-3 animate-fade-in"
+        >
+          <span
+            aria-hidden="true"
+            className={`w-2.5 h-2.5 rounded-full shrink-0 ${
+              adminToast.type === 'success'
+                ? 'bg-[#10B981]'
+                : adminToast.type === 'error'
+                  ? 'bg-[#EF4444]'
+                  : 'bg-[#06B6D4]'
+            }`}
+          />
+          <span className="text-[13px] font-medium">{adminToast.message}</span>
+          <button
+            type="button"
+            onClick={() => {
+              if (toastTimeoutRef.current !== null) {
+                window.clearTimeout(toastTimeoutRef.current);
+                toastTimeoutRef.current = null;
+              }
+              setAdminToast(null);
+            }}
+            aria-label="Dismiss notification"
+            className="ml-1 text-[#A7F3D0] hover:text-[#ECFDF5] transition-colors shrink-0"
+          >
+            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
         </div>
       )}
     </div>
