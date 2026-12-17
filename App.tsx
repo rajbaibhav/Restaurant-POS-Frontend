@@ -1,12 +1,20 @@
-import React, { useState, useMemo, useEffect } from 'react';
-import { Table, TableStatus, OrderItem, Transaction, StaffMember, MenuItem } from './types';
-import { fetchMenu, fetchTables, fetchTransactions, updateTableOrder as apiUpdateTableOrder, finalizeTransaction as apiFinalizeTransaction, fetchCurrentUser } from './services/backendApi';
+import React, { useState, useMemo, useEffect, useCallback } from 'react';
+import { Table, OrderItem, Transaction, MenuItem, View } from './types';
+import {
+  ApiError,
+  fetchMenu,
+  fetchTables,
+  fetchTransactions,
+  updateTableOrder as apiUpdateTableOrder,
+  finalizeTransaction as apiFinalizeTransaction,
+  fetchCurrentUser,
+} from './services/backendApi';
+import { mapMenuItem, mapTable, mapTransaction } from './utils/formatters';
 import Dashboard from './components/Dashboard';
 import OrderModule from './components/OrderModule';
 import BillingModule from './components/BillingModule';
 import CheckoutMap from './components/CheckoutMap';
 import SalesHistory from './components/SalesHistory';
-import AdminDashboard from './components/AdminDashboard';
 import Sidebar from './components/Sidebar';
 import Auth from './components/Auth';
 import ChangePinModal from './components/ChangePinModal';
@@ -14,54 +22,7 @@ import PWAInstallPrompt from './components/PWAInstallPrompt';
 import BluetoothPrinterModal from './components/BluetoothPrinterModal';
 import { bluetoothPrinter, PrinterState } from './services/bluetoothPrinter';
 
-
-// ── Backend response mappers ─────────────────────────────────────────────────
-const mapMenuItem = (m: Record<string, unknown>): MenuItem => ({
-  id: String(m._id),
-  name: String(m.name),
-  price: Number(m.price),
-  category: String(m.category),
-  image: String(m.image || 'https://via.placeholder.com/150'),
-  isVeg: Boolean(m.isVeg),
-  status: m.status
-    ? (String(m.status) as MenuItem['status'])
-    : (m.isAvailable ? 'current' : 'not_selling'),
-});
-
-const mapTable = (t: Record<string, unknown>): Table => ({
-  id: Number(t.tableId),
-  status: String(t.status).toLowerCase() as TableStatus,
-  currentOrder: (
-    (t.currentOrder as { menuItemId: { _id?: string } | string; quantity: number }[]) || []
-  ).map((o) => ({
-    menuItemId:
-      typeof o.menuItemId === 'object' && o.menuItemId !== null
-        ? String((o.menuItemId as { _id?: string })._id || o.menuItemId)
-        : String(o.menuItemId),
-    quantity: o.quantity,
-  })),
-});
-
-const mapTransaction = (tx: Record<string, unknown>): Transaction => ({
-  id: String(tx.receiptId || tx._id),
-  tableId: Number(tx.tableId),
-  items: (
-    (tx.items as { menuItemId: { _id?: string } | string; quantity: number }[]) || []
-  ).map((item) => ({
-    menuItemId:
-      typeof item.menuItemId === 'object' && item.menuItemId !== null
-        ? String((item.menuItemId as { _id?: string })._id || item.menuItemId)
-        : String(item.menuItemId),
-    quantity: item.quantity,
-  })),
-  subtotal: Number(tx.subtotal),
-  tax: 0,
-  serviceCharge: 0,
-  total: Number(tx.total),
-  timestamp: new Date(String(tx.createdAt)),
-  paymentMethod: tx.paymentMethod as Transaction['paymentMethod'],
-});
-// ─────────────────────────────────────────────────────────────────────────────
+const AdminDashboard = React.lazy(() => import('./components/AdminDashboard'));
 
 const App: React.FC = () => {
   const [isAuthenticated, setIsAuthenticated] = useState<boolean>(false);
@@ -70,13 +31,14 @@ const App: React.FC = () => {
   const [isSidebarOpen, setIsSidebarOpen] = useState<boolean>(false);
   const [token, setToken] = useState<string | null>(localStorage.getItem('token'));
   const [isLoading, setIsLoading] = useState<boolean>(false);
+  const [dataError, setDataError] = useState<string | null>(null);
+  const [syncTick, setSyncTick] = useState<number>(0);
 
   // GLOBAL MENU STATE
   const [menuItems, setMenuItems] = useState<MenuItem[]>([]);
-  const [staffMembers, setStaffMembers] = useState<StaffMember[]>([]);
   const [tables, setTables] = useState<Table[]>([]);
   const [selectedTableId, setSelectedTableId] = useState<number | null>(null);
-  const [view, setView] = useState<'dashboard' | 'order' | 'billing' | 'checkout-map' | 'bill-registry' | 'admin-dashboard'>('dashboard');
+  const [view, setView] = useState<View>('dashboard');
   const [transactions, setTransactions] = useState<Transaction[]>([]);
   const [isChangePinModalOpen, setIsChangePinModalOpen] = useState<boolean>(false);
   const [isBluetoothModalOpen, setIsBluetoothModalOpen] = useState<boolean>(false);
@@ -104,18 +66,36 @@ const App: React.FC = () => {
         setIsAuthenticated(true);
         if (user.role === 'admin') setView('admin-dashboard');
       })
-      .catch(() => {
-        // Token is expired or invalid — clear everything and force re-login
-        localStorage.removeItem('token');
-        setIsAuthenticated(false);
-        setToken(null);
+      .catch((err: unknown) => {
+        if (err instanceof ApiError && (err.status === 401 || err.status === 403)) {
+          // Token is expired or invalid — clear everything and force re-login
+          localStorage.removeItem('token');
+          setIsAuthenticated(false);
+          setToken(null);
+        } else {
+          // Preserve token on offline/transient/5xx errors so staff stay logged in mid-shift
+          setToken(savedToken);
+          setIsAuthenticated(true);
+          setDataError('Unable to reach server. Running with limited connectivity — tap Retry when online.');
+        }
       })
       .finally(() => {
         setIsAuthChecked(true);
       });
   }, []);
 
-  const navigateTo = (v: any) => {
+  const navigateTo = (v: View) => {
+    if (v === 'admin-dashboard' && !isOwner) {
+      setSelectedTableId(null);
+      setView('dashboard');
+      setIsSidebarOpen(false);
+      return;
+    }
+    if ((v === 'order' || v === 'billing') && selectedTableId === null) {
+      setView('dashboard');
+      setIsSidebarOpen(false);
+      return;
+    }
     if (v !== 'order' && v !== 'billing') setSelectedTableId(null);
     setView(v);
     setIsSidebarOpen(false);
@@ -123,21 +103,36 @@ const App: React.FC = () => {
 
   const selectedTable = useMemo(() => tables.find(t => t.id === selectedTableId) || null, [tables, selectedTableId]);
 
-  const handleLogin = async (role: 'owner' | 'staff', token: string) => {
+  const handleLogin = (role: 'owner' | 'staff', newToken: string) => {
     setIsOwner(role === 'owner');
     setIsAuthenticated(true);
-    setToken(token);
+    setToken(newToken);
+    setDataError(null);
     if (role === 'owner') setView('admin-dashboard');
   };
 
-  const handleLogout = () => {
+  const handleLogout = useCallback(() => {
     setIsAuthenticated(false);
+    setIsOwner(false);
     setToken(null);
     localStorage.removeItem('token');
+    setDataError(null);
     setView('dashboard');
     setSelectedTableId(null);
     setIsSidebarOpen(false);
-  };
+  }, []);
+
+  const refreshTables = useCallback(async () => {
+    if (!token) return;
+    try {
+      const rawTables = await fetchTables(token);
+      setTables(rawTables.map(mapTable));
+    } catch (err: unknown) {
+      if (err instanceof ApiError && (err.status === 401 || err.status === 403)) {
+        handleLogout();
+      }
+    }
+  }, [token, handleLogout]);
 
   const handleTableClick = (id: number, action?: 'order' | 'bill') => {
     const table = tables.find(t => t.id === id);
@@ -149,35 +144,27 @@ const App: React.FC = () => {
 
   const updateTableOrder = async (tableId: number, newItems: OrderItem[]) => {
     if (!token) return;
-    try {
-      await apiUpdateTableOrder(tableId, newItems, token);
-      // Refetch tables after update, mapping backend shape to frontend types
-      const rawTables = await fetchTables(token);
-      setTables((rawTables as Record<string, unknown>[]).map(mapTable));
-      setSelectedTableId(null);
-      setView('dashboard');
-    } catch (err) {
-      // Optionally handle error
-    }
+    await apiUpdateTableOrder(tableId, newItems, token);
+    // Refetch tables after update, mapping backend shape to frontend types
+    const rawTables = await fetchTables(token);
+    setTables(rawTables.map(mapTable));
+    setSelectedTableId(null);
+    setView('dashboard');
   };
 
   const finalizeTransaction = async (transaction: Transaction) => {
     if (!token) return;
-    try {
-      // Backend only needs tableId + paymentMethod; it recalculates totals securely
-      await apiFinalizeTransaction(transaction.tableId, transaction.paymentMethod, token);
-      // Refetch tables and transactions after finalizing, mapping backend shapes
-      const [rawTables, rawTxs] = await Promise.all([
-        fetchTables(token),
-        fetchTransactions(token)
-      ]);
-      setTables((rawTables as Record<string, unknown>[]).map(mapTable));
-      setTransactions((rawTxs as Record<string, unknown>[]).map(mapTransaction));
-      setSelectedTableId(null);
-      setView('bill-registry');
-    } catch (err) {
-      // Optionally handle error
+    // Backend only needs tableId + paymentMethod; it recalculates totals securely
+    await apiFinalizeTransaction(transaction.tableId, transaction.paymentMethod, token);
+    // Always refresh tables; only owners may access GET /transactions (avoids staff 403 freeze)
+    const rawTables = await fetchTables(token);
+    setTables(rawTables.map(mapTable));
+    if (isOwner) {
+      const rawTxs = await fetchTransactions(token);
+      setTransactions(rawTxs.map(mapTransaction));
     }
+    setSelectedTableId(null);
+    setView('bill-registry');
   };
 
   // Fetch menu, tables, transactions after login
@@ -185,29 +172,71 @@ const App: React.FC = () => {
     const fetchData = async () => {
       if (!token) return;
       setIsLoading(true);
+      setDataError(null);
       try {
         const [rawMenu, rawTables] = await Promise.all([
           fetchMenu(token),
           fetchTables(token),
         ]);
 
-        setMenuItems((rawMenu as Record<string, unknown>[]).map(mapMenuItem));
-        setTables((rawTables as Record<string, unknown>[]).map(mapTable));
+        setMenuItems(rawMenu.map(mapMenuItem));
+        setTables(rawTables.map(mapTable));
 
         if (isOwner) {
           const rawTxs = await fetchTransactions(token);
-          setTransactions((rawTxs as Record<string, unknown>[]).map(mapTransaction));
+          setTransactions(rawTxs.map(mapTransaction));
         } else {
           setTransactions([]);
         }
-      } catch (err) {
-        handleLogout();
+      } catch (err: unknown) {
+        if (err instanceof ApiError && (err.status === 401 || err.status === 403)) {
+          handleLogout();
+        } else {
+          setDataError(
+            err instanceof Error
+              ? err.message
+              : 'Unable to load terminal data. Check connection and retry.'
+          );
+        }
       } finally {
         setIsLoading(false);
       }
     };
     if (isAuthenticated && token) fetchData();
-  }, [isAuthenticated, token, isOwner]);
+  }, [isAuthenticated, token, isOwner, syncTick, handleLogout]);
+
+  // Multi-terminal sync on focus & visibilitychange
+  useEffect(() => {
+    if (!isAuthenticated || !token) return;
+
+    const handleFocus = () => {
+      void refreshTables();
+    };
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === 'visible') {
+        void refreshTables();
+      }
+    };
+
+    window.addEventListener('focus', handleFocus);
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+    return () => {
+      window.removeEventListener('focus', handleFocus);
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
+    };
+  }, [isAuthenticated, token, refreshTables]);
+
+  // 15s polling on floor plan & checkout views
+  useEffect(() => {
+    if (!isAuthenticated || !token) return;
+    if (view !== 'dashboard' && view !== 'checkout-map') return;
+
+    const intervalId = window.setInterval(() => {
+      void refreshTables();
+    }, 15000);
+
+    return () => window.clearInterval(intervalId);
+  }, [isAuthenticated, token, view, refreshTables]);
 
   if (!isAuthChecked) {
     return (
@@ -217,7 +246,7 @@ const App: React.FC = () => {
     );
   }
 
-  if (!isAuthenticated) return <Auth onLogin={handleLogin} staffMembers={staffMembers} />;
+  if (!isAuthenticated) return <Auth onLogin={handleLogin} />;
 
   return (
     // FIX 1: Changed h-screen to h-[100dvh] for proper mobile browser height.
@@ -240,13 +269,18 @@ const App: React.FC = () => {
 
         {/* Mobile Header */}
         <header className="lg:hidden bg-[#D1FAE5] border-b border-[#A7F3D0] px-5 py-4 flex items-center justify-between shrink-0 z-10">
-          <button onClick={() => setIsSidebarOpen(true)} className="p-2 -ml-2 hover:bg-[#ECFDF5] rounded-full text-[#0B1715] transition-colors">
+          <button
+            onClick={() => setIsSidebarOpen(true)}
+            aria-label="Open navigation menu"
+            className="p-2 -ml-2 hover:bg-[#ECFDF5] rounded-full text-[#0B1715] transition-colors"
+          >
             <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 6h16M4 12h16M4 18h16" /></svg>
           </button>
           <span className="font-bold text-[#0B1715] text-[18px] tracking-tight">Eat & Park</span>
           <div className="flex items-center gap-2">
             <button
               onClick={() => setIsBluetoothModalOpen(true)}
+              aria-label="Configure Bluetooth printer"
               className={`p-2 rounded-full border transition-colors ${
                 printerState.isConnected
                   ? 'bg-[#ECFDF5] border-[#6EE7B7] text-[#064E3B]'
@@ -290,6 +324,34 @@ const App: React.FC = () => {
           </header>
 
           {/* View Routing - isLoading guard prevents race condition where tables render before menu items */}
+          {dataError && (
+            <div
+              role="alert"
+              className="mb-4 shrink-0 bg-[#FEF3C7] border border-[#FDE68A] text-[#92400E] px-4 py-3 rounded-xl flex flex-wrap items-center justify-between gap-3 text-[13px] font-medium"
+            >
+              <span>{dataError}</span>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => setSyncTick((k) => k + 1)}
+                  className="bg-[#0B1715] hover:bg-[#172A25] text-[#ECFDF5] px-4 py-1.5 rounded-full text-[12px] font-semibold transition-colors"
+                >
+                  Retry
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setDataError(null)}
+                  aria-label="Dismiss error banner"
+                  className="p-1 rounded-full text-[#92400E] hover:bg-[#FDE68A]/50 transition-colors"
+                >
+                  <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" />
+                  </svg>
+                </button>
+              </div>
+            </div>
+          )}
+
           <div className="flex-1 min-h-0 relative">
             {isLoading ? (
               <div className="h-full flex items-center justify-center bg-[#ECFDF5]">
@@ -305,17 +367,26 @@ const App: React.FC = () => {
 
                 {view === 'admin-dashboard' && isOwner && (
                   <div className="h-full overflow-y-auto pr-1">
-                    <AdminDashboard
-                      transactions={transactions}
-                      tables={tables}
-                      menuItems={menuItems} setMenuItems={setMenuItems}
-                    />
+                    <React.Suspense
+                      fallback={
+                        <div className="h-full flex items-center justify-center bg-[#ECFDF5] text-[#52746A] text-[16px] font-medium">
+                          Loading Admin Portal...
+                        </div>
+                      }
+                    >
+                      <AdminDashboard
+                        transactions={transactions}
+                        tables={tables}
+                        menuItems={menuItems}
+                        setMenuItems={setMenuItems}
+                      />
+                    </React.Suspense>
                   </div>
                 )}
 
                 {view === 'order' && selectedTable && <OrderModule table={selectedTable} onConfirmOrder={(items) => updateTableOrder(selectedTable.id, items)} onGenerateBill={() => { setView('billing'); }} onBack={() => { setSelectedTableId(null); setView('dashboard'); }} menuItems={menuItems} />}
 
-                {view === 'billing' && selectedTable && <div className="h-full overflow-y-auto"><BillingModule table={selectedTable} onFinalize={finalizeTransaction} onBack={() => { setView('dashboard'); }} menuItems={menuItems} /></div>}
+                {view === 'billing' && selectedTable && <div className="h-full overflow-y-auto"><BillingModule table={selectedTable} token={token} onFinalize={finalizeTransaction} onBack={() => { void refreshTables(); setView('dashboard'); }} menuItems={menuItems} /></div>}
               </>
             )}
           </div>
