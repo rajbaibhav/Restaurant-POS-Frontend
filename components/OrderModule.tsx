@@ -3,7 +3,7 @@ import { Table, OrderItem, MenuItem } from '../types';
 
 interface OrderModuleProps {
   table: Table;
-  onConfirmOrder: (items: OrderItem[]) => void;
+  onConfirmOrder: (items: OrderItem[]) => Promise<void>;
   onGenerateBill: () => void;
   onBack: () => void;
   menuItems: MenuItem[];
@@ -17,6 +17,7 @@ const OrderModule: React.FC<OrderModuleProps> = ({ table, onConfirmOrder, onGene
   const [draftOrder, setDraftOrder] = useState<OrderItem[]>([]);
   const [isCartOpen, setIsCartOpen] = useState(false);
   const [isProcessing, setIsProcessing] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
   const [failedImgIds, setFailedImgIds] = useState<Set<string>>(() => new Set());
 
   const handleImgError = (id: string) => setFailedImgIds(prev => {
@@ -46,29 +47,33 @@ const OrderModule: React.FC<OrderModuleProps> = ({ table, onConfirmOrder, onGene
   const getExistingQuantity = (itemId: string) => table.currentOrder.find(o => o.menuItemId === itemId)?.quantity || 0;
 
   const handleUpdateQty = (itemId: string, delta: number) => {
-    const existing = draftOrder.find(o => o.menuItemId === itemId);
-    let newItems: OrderItem[] = [];
-
-    if (existing) {
-      const newQty = Math.max(0, existing.quantity + delta);
-      newItems = newQty === 0 
-        ? draftOrder.filter(o => o.menuItemId !== itemId)
-        : draftOrder.map(o => o.menuItemId === itemId ? { ...o, quantity: newQty } : o);
-    } else if (delta > 0) {
-      newItems = [...draftOrder, { menuItemId: itemId, quantity: 1 }];
-    } else {
-      return;
-    }
-    setDraftOrder(newItems);
+    setSubmitError(null);
+    setDraftOrder((prev) => {
+      const existing = prev.find((o) => o.menuItemId === itemId);
+      if (existing) {
+        const newQty = Math.max(0, existing.quantity + delta);
+        return newQty === 0
+          ? prev.filter((o) => o.menuItemId !== itemId)
+          : prev.map((o) => (o.menuItemId === itemId ? { ...o, quantity: newQty } : o));
+      }
+      if (delta > 0) {
+        return [...prev, { menuItemId: itemId, quantity: 1 }];
+      }
+      return prev;
+    });
   };
 
-  const handleConfirm = () => {
-    if (draftOrder.length === 0) return;
+  const handleConfirm = async () => {
+    if (draftOrder.length === 0 || isProcessing) return;
+    setSubmitError(null);
     setIsProcessing(true);
-    setTimeout(() => {
-      onConfirmOrder(draftOrder);
+    try {
+      await onConfirmOrder(draftOrder);
+    } catch (err: unknown) {
+      setSubmitError(err instanceof Error ? err.message : 'Failed to send order. Please try again.');
+    } finally {
       setIsProcessing(false);
-    }, 600);
+    }
   };
 
   const runningTotal = draftOrder.reduce((acc, orderItem) => {
@@ -82,7 +87,7 @@ const OrderModule: React.FC<OrderModuleProps> = ({ table, onConfirmOrder, onGene
       <div className="flex-1 flex flex-col min-w-0 min-h-0 bg-[#ECFDF5]">
         
         <div className="flex items-center gap-4 mb-4 sm:mb-6 shrink-0">
-          <button onClick={onBack} className="w-10 h-10 bg-[#D1FAE5] hover:bg-[#A7F3D0]/60 border border-[#A7F3D0] rounded-full flex items-center justify-center text-[#0B1715] transition-colors shrink-0">
+          <button onClick={onBack} aria-label="Back to Floor Plan" className="w-10 h-10 bg-[#D1FAE5] hover:bg-[#A7F3D0]/60 border border-[#A7F3D0] rounded-full flex items-center justify-center text-[#0B1715] transition-colors shrink-0">
             <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" /></svg>
           </button>
           <div>
@@ -172,7 +177,7 @@ const OrderModule: React.FC<OrderModuleProps> = ({ table, onConfirmOrder, onGene
                       <div className="p-2.5 sm:p-4 flex flex-col flex-1">
                         <div className="flex items-start justify-between gap-1.5 sm:gap-2 mb-3">
                           <h4 className="font-bold text-[#0B1715] text-[13px] sm:text-[16px] leading-tight line-clamp-2">{item.name}</h4>
-                          <span className={`w-1.5 h-1.5 sm:w-2 sm:h-2 shrink-0 rounded-full mt-1 sm:mt-1.5 ${item.isVeg ? 'bg-green-600' : 'bg-red-600'}`}></span>
+                          <span role="img" aria-label={item.isVeg ? 'Vegetarian' : 'Non-vegetarian'} className={`w-1.5 h-1.5 sm:w-2 sm:h-2 shrink-0 rounded-full mt-1 sm:mt-1.5 ${item.isVeg ? 'bg-green-600' : 'bg-red-600'}`}></span>
                         </div>
                         
                         <div className="mt-auto">
@@ -185,9 +190,9 @@ const OrderModule: React.FC<OrderModuleProps> = ({ table, onConfirmOrder, onGene
                             </button>
                           ) : (
                             <div className="flex items-center justify-between bg-[#06B6D4] rounded-full p-0.5 sm:p-1">
-                              <button onClick={() => handleUpdateQty(item.id, -1)} className="w-7 h-7 sm:w-8 sm:h-8 flex items-center justify-center bg-[#0B1715] hover:bg-[#172A25] rounded-full text-[#ECFDF5] font-bold transition-colors">-</button>
+                              <button onClick={() => handleUpdateQty(item.id, -1)} aria-label={`Decrease quantity of ${item.name}`} className="w-7 h-7 sm:w-8 sm:h-8 flex items-center justify-center bg-[#0B1715] hover:bg-[#172A25] rounded-full text-[#ECFDF5] font-bold transition-colors">-</button>
                               <span className="text-[#0B1715] font-bold text-[12px] sm:text-[14px] px-1 sm:px-2">{qty}</span>
-                              <button onClick={() => handleUpdateQty(item.id, 1)} className="w-7 h-7 sm:w-8 sm:h-8 flex items-center justify-center bg-[#ECFDF5] hover:bg-[#D1FAE5] rounded-full text-[#0B1715] font-bold transition-colors">+</button>
+                              <button onClick={() => handleUpdateQty(item.id, 1)} aria-label={`Increase quantity of ${item.name}`} className="w-7 h-7 sm:w-8 sm:h-8 flex items-center justify-center bg-[#ECFDF5] hover:bg-[#D1FAE5] rounded-full text-[#0B1715] font-bold transition-colors">+</button>
                             </div>
                           )}
                         </div>
@@ -207,7 +212,7 @@ const OrderModule: React.FC<OrderModuleProps> = ({ table, onConfirmOrder, onGene
         >
           <div className="p-6 border-b border-[#A7F3D0] flex items-center justify-between shrink-0">
             <h3 className="font-bold text-[#0B1715] text-[20px]">Order Queue</h3>
-            <button onClick={() => setIsCartOpen(false)} className="lg:hidden p-2 bg-[#ECFDF5] border border-[#A7F3D0] rounded-full text-[#0B1715]">
+            <button onClick={() => setIsCartOpen(false)} aria-label="Close order queue" className="lg:hidden p-2 bg-[#ECFDF5] border border-[#A7F3D0] rounded-full text-[#0B1715]">
               <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7" /></svg>
             </button>
           </div>
@@ -242,6 +247,15 @@ const OrderModule: React.FC<OrderModuleProps> = ({ table, onConfirmOrder, onGene
               <span className="text-[24px] font-bold text-[#0B1715]">₹{runningTotal}</span>
             </div>
             
+            {submitError && (
+              <div
+                role="alert"
+                className="bg-[#FEF2F2] border border-[#FECACA] text-[#991B1B] text-[13px] font-medium rounded-xl p-3 mb-3"
+              >
+                {submitError}
+              </div>
+            )}
+
             <div className="space-y-3">
               <button 
                 disabled={draftOrder.length === 0 || isProcessing}
