@@ -1,4 +1,4 @@
-const CACHE_NAME = 'eat-and-park-pwa-v1';
+const CACHE_NAME = 'eat-and-park-pwa-v2';
 
 // Core assets to pre-cache on install
 const PRECACHE_ASSETS = [
@@ -46,6 +46,11 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
+  // Bypass cross-origin requests (backend API, fonts, CDN media)
+  if (url.origin !== self.location.origin) {
+    return;
+  }
+
   // 2. Bypass service worker for backend API calls and external data endpoints
   const isApiRequest = url.pathname.startsWith('/auth') ||
                        url.pathname.startsWith('/menu') ||
@@ -67,7 +72,7 @@ self.addEventListener('fetch', (event) => {
   if (request.mode === 'navigate') {
     event.respondWith(
       fetch(request).catch(() => {
-        return caches.match('/index.html') || caches.match('/');
+        return caches.match('/index.html').then((cached) => cached || caches.match('/'));
       })
     );
     return;
