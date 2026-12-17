@@ -5,6 +5,16 @@ export enum TableStatus {
   RESERVED = 'reserved'
 }
 
+export type MenuStatus = 'current' | 'pending' | 'not_selling';
+
+export type View =
+  | 'dashboard'
+  | 'order'
+  | 'billing'
+  | 'checkout-map'
+  | 'bill-registry'
+  | 'admin-dashboard';
+
 export interface MenuItem {
   id: string;
   name: string;
@@ -12,7 +22,7 @@ export interface MenuItem {
   category: string;
   image: string;
   isVeg: boolean;
-  status?: 'current' | 'pending' | 'not_selling'; // NEW: Added status
+  status?: MenuStatus;
 }
 
 export interface OrderItem {
@@ -39,13 +49,4 @@ export interface Transaction {
   total: number;
   timestamp: Date;
   paymentMethod: 'Cash' | 'Card' | 'UPI';
-}
-
-export interface StaffMember {
-  id: string;
-  name: string;
-  userId: string;
-  password: string;
-  isActive: boolean;
-  dateAdded: Date;
 }
