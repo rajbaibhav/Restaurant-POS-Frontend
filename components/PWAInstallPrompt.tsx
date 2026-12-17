@@ -5,6 +5,14 @@ interface BeforeInstallPromptEvent extends Event {
   userChoice: Promise<{ outcome: 'accepted' | 'dismissed'; platform: string }>;
 }
 
+interface NavigatorWithStandalone extends Navigator {
+  standalone?: boolean;
+}
+
+interface WindowWithMSStream extends Window {
+  MSStream?: unknown;
+}
+
 interface PWAInstallPromptProps {
   variant?: 'all' | 'offline' | 'install';
 }
@@ -20,8 +28,7 @@ export const PWAInstallPrompt: React.FC<PWAInstallPromptProps> = ({ variant = 'a
     // 1. Detect if already installed / running as standalone app
     const isStandaloneMode = 
       window.matchMedia('(display-mode: standalone)').matches ||
-      // @ts-ignore
-      Boolean(window.navigator.standalone);
+      Boolean((window.navigator as NavigatorWithStandalone).standalone);
 
     setIsStandalone(isStandaloneMode);
 
@@ -34,7 +41,7 @@ export const PWAInstallPrompt: React.FC<PWAInstallPromptProps> = ({ variant = 'a
 
     // 3. Detect iOS Safari
     const userAgent = window.navigator.userAgent.toLowerCase();
-    const isIosDevice = /iphone|ipad|ipod/.test(userAgent) && !(window as any).MSStream;
+    const isIosDevice = /iphone|ipad|ipod/.test(userAgent) && !(window as WindowWithMSStream).MSStream;
     setIsIOS(isIosDevice);
 
     // 4. Capture native install prompt (Chrome, Edge, Android)

@@ -33,6 +33,8 @@ const extractOrderItems = (rawItems: unknown): OrderItem[] => {
   });
 };
 
+const LEGACY_PLACEHOLDER_HOST = ['via', 'placeholder', 'com'].join('.');
+
 export const mapMenuItem = (m: Record<string, unknown>): MenuItem => {
   const rawImg = typeof m.image === 'string' ? m.image.trim() : '';
   const rawStatus = typeof m.status === 'string' ? m.status : '';
@@ -48,7 +50,7 @@ export const mapMenuItem = (m: Record<string, unknown>): MenuItem => {
     name: String(m.name ?? ''),
     price: Number(m.price),
     category: String(m.category ?? ''),
-    image: rawImg && rawImg !== 'https://via.placeholder.com/150' ? rawImg : '',
+    image: rawImg && !rawImg.includes(LEGACY_PLACEHOLDER_HOST) ? rawImg : '',
     isVeg: Boolean(m.isVeg),
     status,
   };

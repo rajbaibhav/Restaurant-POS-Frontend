@@ -42,8 +42,8 @@ const ChangePinModal: React.FC<ChangePinModalProps> = ({ token, onClose }) => {
       setTimeout(() => {
         onClose();
       }, 1500);
-    } catch (err: any) {
-      setError(err.message || 'Failed to change PIN. Please try again.');
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : 'Failed to change PIN. Please try again.');
     } finally {
       setIsSubmitting(false);
     }
