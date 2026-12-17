@@ -1,5 +1,6 @@
-import React, { useMemo, useState } from 'react';
+import React, { useMemo, useState, useEffect } from 'react';
 import { MenuItem, Transaction } from '../types';
+import { getLocalYMD, formatDisplayDate } from '../utils/formatters';
 
 interface SoldItemsLogsProps {
   transactions: Transaction[];
@@ -10,20 +11,6 @@ interface SoldItemsLogsProps {
 type View = 'dates' | 'day' | 'bills';
 
 const RETENTION_DAYS = 30;
-
-const getLocalYMD = (d: Date) => {
-  const date = new Date(d);
-  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
-};
-
-const formatDisplayDate = (ymd: string) => {
-  const [y, m, d] = ymd.split('-').map(Number);
-  return new Date(y, m - 1, d).toLocaleDateString('en-IN', {
-    day: '2-digit',
-    month: 'short',
-    year: 'numeric',
-  });
-};
 
 const getItemLine = (menuItemId: string, quantity: number, menuItems: MenuItem[]) => {
   const menu = menuItems.find((m) => m.id === menuItemId);
@@ -37,6 +24,17 @@ const SoldItemsLogs: React.FC<SoldItemsLogsProps> = ({ transactions, menuItems, 
   const [view, setView] = useState<View>('dates');
   const [selectedDate, setSelectedDate] = useState<string | null>(null);
   const [selectedTableId, setSelectedTableId] = useState<number | null>(null);
+
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.stopPropagation();
+        onClose();
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [onClose]);
 
   const availableDates = useMemo(() => {
     const cutoff = new Date();
@@ -142,8 +140,17 @@ const SoldItemsLogs: React.FC<SoldItemsLogsProps> = ({ transactions, menuItems, 
           : '';
 
   return (
-    <div className="fixed inset-0 bg-[#0B1715]/50 z-50 flex items-center justify-center p-4">
-      <div className="bg-[#D1FAE5] border border-[#A7F3D0] rounded-2xl w-full max-w-6xl h-[90dvh] flex flex-col min-h-0 overflow-hidden shadow-2xl">
+    <div
+      onClick={onClose}
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="sold-items-logs-title"
+      className="fixed inset-0 bg-[#0B1715]/50 z-50 flex items-center justify-center p-4"
+    >
+      <div
+        onClick={(e) => e.stopPropagation()}
+        className="bg-[#D1FAE5] border border-[#A7F3D0] rounded-2xl w-full max-w-6xl h-[90dvh] flex flex-col min-h-0 overflow-hidden shadow-2xl"
+      >
         <div className="relative p-6 border-b border-[#A7F3D0] flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4 bg-[#D1FAE5] shrink-0">
           <div className="pr-10 sm:pr-0 flex items-start gap-3">
             {view !== 'dates' && (
@@ -158,7 +165,7 @@ const SoldItemsLogs: React.FC<SoldItemsLogsProps> = ({ transactions, menuItems, 
               </button>
             )}
             <div>
-              <h3 className="text-[24px] font-bold text-[#0B1715] tracking-tight">Sold Items Logs</h3>
+              <h3 id="sold-items-logs-title" className="text-[24px] font-bold text-[#0B1715] tracking-tight">Sold Items Logs</h3>
               <p className="text-[14px] text-[#52746A] mt-1">{headerSubtitle}</p>
             </div>
           </div>
