@@ -154,8 +154,13 @@ const App: React.FC = () => {
 
   const finalizeTransaction = async (transaction: Transaction) => {
     if (!token) return;
-    // Backend only needs tableId + paymentMethod; it recalculates totals securely
-    await apiFinalizeTransaction(transaction.tableId, transaction.paymentMethod, token);
+    // Backend calculates totals securely and persists optional customerName
+    await apiFinalizeTransaction(
+      transaction.tableId,
+      transaction.paymentMethod,
+      token,
+      transaction.customerName
+    );
     // Always refresh tables; only owners may access GET /transactions (avoids staff 403 freeze)
     const rawTables = await fetchTables(token);
     setTables(rawTables.map(mapTable));

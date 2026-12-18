@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Transaction, MenuItem, TableStatus } from '../types';
 import { fetchBillRegistry } from '../services/backendApi';
-import { getLocalYMD, formatDisplayDate, mapTransaction } from '../utils/formatters';
+import { getLocalYMD, formatDisplayDate, mapTransaction, resolveBillToName } from '../utils/formatters';
 import { exportRegistryPdf } from '../utils/pdfExport';
 import ReceiptPreviewModal from './ReceiptPreviewModal';
 
@@ -144,51 +144,60 @@ const SalesHistory: React.FC<SalesHistoryProps> = ({ transactions, menuItems }) 
           </div>
         ) : (
           <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
-            {[...todayTransactions].reverse().map((tx) => (
-              <div key={tx.id} className="bg-[#D1FAE5] rounded-xl border border-[#A7F3D0] p-5 shadow-[0_4px_16px_rgba(0,0,0,0.04)] hover:shadow-[0_4px_16px_rgba(0,0,0,0.08)] transition-shadow flex flex-col gap-4">
-                
-                <div className="flex justify-between items-start gap-4">
-                  <div className="flex-1">
-                      <p className="text-[12px] font-bold text-[#52746A] uppercase tracking-wide">INV #{tx.id}</p>
-                      <h4 className="text-[18px] font-bold text-[#0B1715] tracking-tight mt-1">Table {tx.tableId} Settlement</h4>
+            {[...todayTransactions].reverse().map((tx) => {
+              const billTo = resolveBillToName(tx.tableId, tx.customerName);
+              const hasCustomBillTo = billTo !== `Table ${tx.tableId}`;
+              return (
+                <div key={tx.id} className="bg-[#D1FAE5] rounded-xl border border-[#A7F3D0] p-5 shadow-[0_4px_16px_rgba(0,0,0,0.04)] hover:shadow-[0_4px_16px_rgba(0,0,0,0.08)] transition-shadow flex flex-col gap-4">
+                  
+                  <div className="flex justify-between items-start gap-4">
+                    <div className="flex-1 min-w-0">
+                        <p className="text-[12px] font-bold text-[#52746A] uppercase tracking-wide">INV #{tx.id}</p>
+                        <h4 className="text-[18px] font-bold text-[#0B1715] tracking-tight mt-1">Table {tx.tableId} Settlement</h4>
+                        {hasCustomBillTo && (
+                          <p className="text-[13px] font-semibold text-[#064E3B] mt-0.5 truncate">
+                            Bill To: {billTo}
+                          </p>
+                        )}
+                    </div>
+                    <div className="text-right shrink-0">
+                        <span className="bg-[#064E3B] text-[#ECFDF5] text-[12px] font-bold px-3 py-1 rounded-full uppercase">
+                            {tx.paymentMethod}
+                        </span>
+                        <p className="text-[12px] font-medium text-[#52746A] mt-2">{tx.timestamp.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}</p>
+                    </div>
                   </div>
-                  <div className="text-right shrink-0">
-                      <span className="bg-[#064E3B] text-[#ECFDF5] text-[12px] font-bold px-3 py-1 rounded-full uppercase">
-                          {tx.paymentMethod}
-                      </span>
-                      <p className="text-[12px] font-medium text-[#52746A] mt-2">{tx.timestamp.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}</p>
-                  </div>
-                </div>
 
-                <div className="flex flex-wrap gap-2 py-4 border-y border-[#A7F3D0]">
-                  {tx.items.map((item, idx) => {
-                      const menu = menuItems.find(m => m.id === item.menuItemId);
-                      return (
-                          <div key={idx} className="flex items-center gap-1.5 bg-[#ECFDF5] border border-[#A7F3D0] px-2.5 py-1 rounded text-[12px]">
-                              <span className="text-[#0B1715] font-bold">{item.quantity}x</span>
-                              <span className="text-[#52746A] font-medium truncate max-w-[120px]">{menu?.name}</span>
-                          </div>
-                      )
-                  })}
-                </div>
-
-                <div className="flex justify-between items-end pt-1">
-                  <div>
-                    <span className="text-[12px] font-bold text-[#52746A] uppercase tracking-wide">Amount Paid</span>
-                    <p className="text-[24px] font-bold text-[#0B1715] tracking-tight leading-none mt-1">₹{Math.round(tx.total)}</p>
+                  <div className="flex flex-wrap gap-2 py-4 border-y border-[#A7F3D0]">
+                    {tx.items.map((item, idx) => {
+                        const menu = menuItems.find(m => m.id === item.menuItemId);
+                        return (
+                            <div key={idx} className="flex items-center gap-1.5 bg-[#ECFDF5] border border-[#A7F3D0] px-2.5 py-1 rounded text-[12px]">
+                                <span className="text-[#0B1715] font-bold">{item.quantity}x</span>
+                                <span className="text-[#52746A] font-medium truncate max-w-[120px]">{menu?.name}</span>
+                            </div>
+                        )
+                    })}
                   </div>
-                  <button
-                    onClick={() => setReprintTx(tx)}
-                    className="flex items-center gap-1.5 px-3.5 py-2 bg-[#ECFDF5] hover:bg-[#A7F3D0]/50 text-[#0B1715] border border-[#6EE7B7] rounded-full text-[12px] font-bold transition-all shadow-sm"
-                  >
-                    <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
-                    </svg>
-                    <span>Reprint Slip</span>
-                  </button>
+
+                  <div className="flex justify-between items-end pt-1">
+                    <div>
+                      <span className="text-[12px] font-bold text-[#52746A] uppercase tracking-wide">Amount Paid</span>
+                      <p className="text-[24px] font-bold text-[#0B1715] tracking-tight leading-none mt-1">₹{Math.round(tx.total)}</p>
+                    </div>
+                    <button
+                      onClick={() => setReprintTx(tx)}
+                      className="flex items-center gap-1.5 px-3.5 py-2 bg-[#ECFDF5] hover:bg-[#A7F3D0]/50 text-[#0B1715] border border-[#6EE7B7] rounded-full text-[12px] font-bold transition-all shadow-sm"
+                    >
+                      <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+                      </svg>
+                      <span>Reprint Slip</span>
+                    </button>
+                  </div>
                 </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
         )}
       </div>
@@ -207,6 +216,7 @@ const SalesHistory: React.FC<SalesHistoryProps> = ({ transactions, menuItems }) 
           paymentMethod={reprintTx.paymentMethod}
           invoiceId={reprintTx.id}
           timestamp={reprintTx.timestamp}
+          customerName={reprintTx.customerName}
         />
       )}
     </div>

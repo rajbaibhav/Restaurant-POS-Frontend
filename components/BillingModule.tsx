@@ -1,6 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { Table, Transaction, MenuItem } from '../types';
 import { exportBillPdf } from '../utils/pdfExport';
+import { resolveBillToName } from '../utils/formatters';
 import { fetchRunningBill } from '../services/backendApi';
 import { bluetoothPrinter, PrinterState, ReceiptData } from '../services/bluetoothPrinter';
 import BluetoothPrinterModal from './BluetoothPrinterModal';
@@ -151,7 +152,16 @@ const BillingModule: React.FC<BillingModuleProps> = ({ table, onFinalize, onBack
   const [isDirectPrinting, setIsDirectPrinting] = useState(false);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const [serverTotal, setServerTotal] = useState<number | null>(null);
+  const defaultBillTo = `Table ${table.id}`;
+  const [customerName, setCustomerName] = useState<string>(defaultBillTo);
   const toastTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    setCustomerName(`Table ${table.id}`);
+  }, [table.id]);
+
+  const resolvedCustomerName = resolveBillToName(table.id, customerName);
+  const isCustomCustomerName = resolvedCustomerName !== defaultBillTo;
 
   useEffect(() => {
     const unsub = bluetoothPrinter.subscribe((state) => setPrinterState(state));
@@ -212,6 +222,7 @@ const BillingModule: React.FC<BillingModuleProps> = ({ table, onFinalize, onBack
     const transaction: Transaction = {
       id: Math.random().toString(36).substring(7).toUpperCase(),
       tableId: table.id,
+      customerName: resolvedCustomerName,
       items: [...table.currentOrder],
       subtotal: total,
       tax: 0,
@@ -241,6 +252,7 @@ const BillingModule: React.FC<BillingModuleProps> = ({ table, onFinalize, onBack
     try {
       const receiptData: ReceiptData = {
         tableId: table.id,
+        customerName: resolvedCustomerName,
         invoiceId: `INV-T${table.id}-${Date.now().toString().slice(-4)}`,
         items: table.currentOrder,
         menuItems: menuItems,
@@ -271,6 +283,7 @@ const BillingModule: React.FC<BillingModuleProps> = ({ table, onFinalize, onBack
         menuItems,
         total,
         paymentMethod,
+        customerName: resolvedCustomerName,
       });
     } catch (error) {
       console.error('Failed to print bill:', error);
@@ -319,6 +332,40 @@ const BillingModule: React.FC<BillingModuleProps> = ({ table, onFinalize, onBack
                   <span className={`w-2 h-2 rounded-full ${printerState.isConnected ? 'bg-[#06B6D4] animate-pulse' : 'bg-[#52746A]'}`}></span>
                 </button>
               </div>
+            </div>
+
+            <div className="px-6 sm:px-8 py-4 border-b border-[#A7F3D0] bg-[#D1FAE5] shrink-0">
+              <div className="flex items-center justify-between gap-2 mb-1.5">
+                <label
+                  htmlFor="bill-to-customer-input"
+                  className="text-[11px] font-bold text-[#52746A] uppercase tracking-wider"
+                >
+                  Bill To (Customer / Company)
+                </label>
+                {isCustomCustomerName && (
+                  <button
+                    type="button"
+                    onClick={() => setCustomerName(defaultBillTo)}
+                    className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-[#ECFDF5] hover:bg-[#A7F3D0]/50 text-[#064E3B] border border-[#6EE7B7] transition-colors"
+                  >
+                    Reset to {defaultBillTo}
+                  </button>
+                )}
+              </div>
+              <input
+                id="bill-to-customer-input"
+                type="text"
+                maxLength={100}
+                value={customerName}
+                onChange={(e) => setCustomerName(e.target.value)}
+                onBlur={() => {
+                  if (!customerName.trim()) {
+                    setCustomerName(defaultBillTo);
+                  }
+                }}
+                placeholder={defaultBillTo}
+                className="w-full h-11 px-3.5 bg-[#ECFDF5] border border-[#A7F3D0] focus:border-[#06B6D4] focus:ring-2 focus:ring-[#06B6D4]/25 rounded-xl text-[14px] font-medium text-[#0B1715] placeholder-[#52746A]/70 outline-none transition-colors"
+              />
             </div>
 
             <div className="flex-1 overflow-y-auto p-6 sm:p-8 space-y-6">
@@ -455,6 +502,7 @@ const BillingModule: React.FC<BillingModuleProps> = ({ table, onFinalize, onBack
         menuItems={menuItems}
         total={total}
         paymentMethod={paymentMethod}
+        customerName={resolvedCustomerName}
         onOpenBluetoothModal={() => setIsBluetoothModalOpen(true)}
       />
     </>

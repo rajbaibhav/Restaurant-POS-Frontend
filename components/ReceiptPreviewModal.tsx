@@ -2,6 +2,7 @@ import React, { useState, useEffect, useMemo } from 'react';
 import { Table, MenuItem } from '../types';
 import { bluetoothPrinter, PrinterState, ReceiptData } from '../services/bluetoothPrinter';
 import { exportBillPdf } from '../utils/pdfExport';
+import { resolveBillToName } from '../utils/formatters';
 
 interface ReceiptPreviewModalProps {
   isOpen: boolean;
@@ -12,6 +13,7 @@ interface ReceiptPreviewModalProps {
   paymentMethod: 'Cash' | 'Card' | 'UPI';
   invoiceId?: string;
   timestamp?: Date;
+  customerName?: string;
   onOpenBluetoothModal?: () => void;
 }
 
@@ -24,6 +26,7 @@ const ReceiptPreviewModal: React.FC<ReceiptPreviewModalProps> = ({
   paymentMethod,
   invoiceId,
   timestamp,
+  customerName,
   onOpenBluetoothModal,
 }) => {
   const [printerState, setPrinterState] = useState<PrinterState>(bluetoothPrinter.getState());
@@ -55,6 +58,8 @@ const ReceiptPreviewModal: React.FC<ReceiptPreviewModalProps> = ({
 
   if (!isOpen) return null;
 
+  const billTo = resolveBillToName(table.id, customerName);
+
   const dateStr = effectiveDate.toLocaleDateString('en-IN', {
     day: '2-digit',
     month: 'short',
@@ -68,6 +73,7 @@ const ReceiptPreviewModal: React.FC<ReceiptPreviewModalProps> = ({
 
   const receiptData: ReceiptData = {
     tableId: table.id,
+    customerName: billTo,
     invoiceId: invoiceNum,
     items: table.currentOrder,
     menuItems: menuItems,
@@ -125,6 +131,7 @@ const ReceiptPreviewModal: React.FC<ReceiptPreviewModalProps> = ({
         invoiceId: invoiceNum,
         date: effectiveDate,
         paymentMethod,
+        customerName: billTo,
       });
     } catch {
       setFeedback({ type: 'error', message: 'Failed to generate PDF.' });
@@ -147,7 +154,10 @@ const ReceiptPreviewModal: React.FC<ReceiptPreviewModalProps> = ({
         <div className="flex items-center justify-between pb-4 border-b border-[#A7F3D0] mb-5">
           <div>
             <h3 id="receipt-modal-title" className="text-[20px] font-bold text-[#0B1715]">Receipt & Print Options</h3>
-            <p className="text-[13px] text-[#52746A]">80mm Thermal Receipt • Table {table.id}</p>
+            <p className="text-[13px] text-[#52746A]">
+              80mm Thermal Receipt • Table {table.id}
+              {billTo !== `Table ${table.id}` ? ` • ${billTo}` : ''}
+            </p>
           </div>
           <button
             onClick={onClose}
@@ -195,6 +205,10 @@ const ReceiptPreviewModal: React.FC<ReceiptPreviewModalProps> = ({
               <div className="flex justify-between">
                 <span>Table: Table {table.id}</span>
                 <span>{invoiceNum}</span>
+              </div>
+              <div className="flex justify-between gap-2">
+                <span className="shrink-0">Bill To:</span>
+                <span className="font-semibold text-right truncate">{billTo}</span>
               </div>
               <div className="flex justify-between">
                 <span>Date: {dateStr}</span>
