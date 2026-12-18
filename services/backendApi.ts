@@ -127,8 +127,46 @@ export const register = (name: string, pin: string): Promise<RegisterResponse> =
 export const fetchMenu = (token: string): Promise<Record<string, unknown>[]> =>
   requestJson<Record<string, unknown>[]>('/menu', { headers: authHeaders(token) }, 'Failed to fetch menu');
 
+export interface CreateTablesBatchPayload {
+  count: number;
+  label?: string;
+  status?: 'AVAILABLE' | 'RESERVED';
+}
+
+export interface CreateTablesBatchResponse {
+  message: string;
+  tables: Record<string, unknown>[];
+}
+
 export const fetchTables = (token: string): Promise<Record<string, unknown>[]> =>
   requestJson<Record<string, unknown>[]>('/tables', { headers: authHeaders(token) }, 'Failed to fetch tables');
+
+export const createTablesBatch = (
+  payload: CreateTablesBatchPayload,
+  token: string
+): Promise<CreateTablesBatchResponse> =>
+  requestJson<CreateTablesBatchResponse>(
+    '/tables/batch',
+    {
+      method: 'POST',
+      headers: authJsonHeaders(token),
+      body: JSON.stringify(payload),
+    },
+    'Failed to create tables'
+  );
+
+export const deleteTableApi = (
+  tableId: number,
+  token: string
+): Promise<{ message: string }> =>
+  requestJson<{ message: string }>(
+    `/tables/${tableId}`,
+    {
+      method: 'DELETE',
+      headers: authHeaders(token),
+    },
+    'Failed to delete table'
+  );
 
 export const updateTableOrder = (
   tableId: number,
