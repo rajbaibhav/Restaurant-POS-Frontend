@@ -1,4 +1,5 @@
 import { MenuItem, OrderItem, Transaction } from '../types';
+import { resolveBillToName } from './formatters';
 
 const EMERALD_HEADER_FILL: [number, number, number] = [6, 78, 59];
 const EMERALD_HEADER_TEXT: [number, number, number] = [236, 253, 245];
@@ -15,6 +16,7 @@ export const exportBillPdf = async ({
   invoiceId,
   date,
   paymentMethod,
+  customerName,
 }: {
   tableId: number;
   items: OrderItem[];
@@ -23,6 +25,7 @@ export const exportBillPdf = async ({
   invoiceId?: string;
   date?: Date;
   paymentMethod?: string;
+  customerName?: string;
 }): Promise<void> => {
   const [{ default: jsPDF }, { default: autoTable }] = await Promise.all([
     import('jspdf'),
@@ -42,6 +45,8 @@ export const exportBillPdf = async ({
     hour12: true,
   });
 
+  const billTo = resolveBillToName(tableId, customerName);
+
   doc.setFontSize(22);
   doc.setTextColor(...OBSIDIAN_TEXT);
   doc.text('Eat & Park', 14, 22);
@@ -49,10 +54,11 @@ export const exportBillPdf = async ({
   doc.setFontSize(12);
   doc.setTextColor(...MUTED_TEXT);
   doc.text(`Invoice - Table ${tableId}${invoiceId ? ` (${invoiceId})` : ''}`, 14, 30);
+  doc.text(`Bill To: ${billTo}`, 14, 36);
   doc.text(
     `Date: ${dateStr} at ${timeStr}${paymentMethod ? ` | Payment: ${paymentMethod}` : ''}`,
     14,
-    36
+    42
   );
 
   const tableData = items.map((item) => {
@@ -67,7 +73,7 @@ export const exportBillPdf = async ({
   });
 
   autoTable(doc, {
-    startY: 45,
+    startY: 50,
     head: [['Item Name', 'Qty', 'Rate', 'Amount']],
     body: tableData,
     theme: 'grid',
@@ -139,17 +145,20 @@ export const exportRegistryPdf = async ({
   doc.text(`${totalPaymentsDone}`, 80, 65);
   doc.text(`${totalItemsServed}`, 140, 65);
 
-  const tableData = [...transactions].reverse().map((tx) => [
-    `#${tx.id}`,
-    `Table ${tx.tableId}`,
-    tx.timestamp.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-    tx.paymentMethod,
-    `Rs. ${Math.round(tx.total)}`,
-  ]);
+  const tableData = [...transactions].reverse().map((tx) => {
+    const billTo = resolveBillToName(tx.tableId, tx.customerName);
+    return [
+      `#${tx.id}`,
+      billTo !== `Table ${tx.tableId}` ? `Table ${tx.tableId} — ${billTo}` : `Table ${tx.tableId}`,
+      tx.timestamp.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+      tx.paymentMethod,
+      `Rs. ${Math.round(tx.total)}`,
+    ];
+  });
 
   autoTable(doc, {
     startY: 85,
-    head: [['Invoice ID', 'Table', 'Time', 'Method', 'Total Amount']],
+    head: [['Invoice ID', 'Table / Bill To', 'Time', 'Method', 'Total Amount']],
     body: tableData,
     theme: 'grid',
     headStyles: {

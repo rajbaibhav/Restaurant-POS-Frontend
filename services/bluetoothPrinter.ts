@@ -1,4 +1,5 @@
 import { OrderItem, MenuItem } from '../types';
+import { resolveBillToName } from '../utils/formatters';
 
 // Standard Bluetooth GATT Printer Services
 export const PRINTER_SERVICE_UUIDS = [
@@ -20,6 +21,7 @@ export interface PrinterState {
 
 export interface ReceiptData {
   tableId: number;
+  customerName?: string;
   invoiceId?: string;
   items: OrderItem[];
   menuItems: MenuItem[];
@@ -301,6 +303,8 @@ class BluetoothPrinterService {
     });
 
     appendText(`Table No   : Table ${data.tableId}\n`);
+    const billTo = resolveBillToName(data.tableId, data.customerName).replace(/[\r\n]+/g, ' ');
+    appendText(`Bill To    : ${billTo}\n`);
     if (data.invoiceId) {
       appendText(`Invoice No : ${data.invoiceId}\n`);
     }
