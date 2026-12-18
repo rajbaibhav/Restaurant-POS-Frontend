@@ -2,9 +2,12 @@ import React, { useState, useMemo, useEffect, useCallback } from 'react';
 import { Table, OrderItem, Transaction, MenuItem, View } from './types';
 import {
   ApiError,
+  CreateTablesBatchPayload,
   fetchMenu,
   fetchTables,
   fetchTransactions,
+  createTablesBatch as apiCreateTablesBatch,
+  deleteTableApi as apiDeleteTable,
   updateTableOrder as apiUpdateTableOrder,
   finalizeTransaction as apiFinalizeTransaction,
   fetchCurrentUser,
@@ -140,6 +143,25 @@ const App: React.FC = () => {
     setSelectedTableId(id);
     if (action === 'bill') setView('billing');
     else setView('order');
+  };
+
+  const handleCreateTablesBatch = async (payload: CreateTablesBatchPayload) => {
+    if (!token) throw new Error('Authentication required');
+    const res = await apiCreateTablesBatch(payload, token);
+    const added = (res.tables || []).map(mapTable);
+    setTables((prev) => {
+      const byId = new Map<number, Table>();
+      prev.forEach((t) => byId.set(t.id, t));
+      added.forEach((t) => byId.set(t.id, t));
+      return Array.from(byId.values()).sort((a, b) => a.id - b.id);
+    });
+  };
+
+  const handleDeleteTable = async (tableId: number) => {
+    if (!token) throw new Error('Authentication required');
+    await apiDeleteTable(tableId, token);
+    setTables((prev) => prev.filter((t) => t.id !== tableId));
+    setSelectedTableId((prev) => (prev === tableId ? null : prev));
   };
 
   const updateTableOrder = async (tableId: number, newItems: OrderItem[]) => {
@@ -364,7 +386,18 @@ const App: React.FC = () => {
               </div>
             ) : (
               <>
-                {view === 'dashboard' && <div className="h-full overflow-y-auto pr-1"><Dashboard tables={tables} onTableClick={handleTableClick} menuItems={menuItems} /></div>}
+                {view === 'dashboard' && (
+                  <div className="h-full overflow-y-auto pr-1">
+                    <Dashboard
+                      tables={tables}
+                      onTableClick={handleTableClick}
+                      menuItems={menuItems}
+                      isOwner={isOwner}
+                      onCreateTablesBatch={handleCreateTablesBatch}
+                      onDeleteTable={handleDeleteTable}
+                    />
+                  </div>
+                )}
 
                 {view === 'checkout-map' && <div className="h-full overflow-y-auto pr-1"><CheckoutMap tables={tables} onSelectTable={(id) => { setSelectedTableId(id); setView('billing'); }} menuItems={menuItems} /></div>}
 
