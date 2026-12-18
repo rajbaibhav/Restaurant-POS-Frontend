@@ -145,21 +145,28 @@ export const updateTableOrder = (
     'Failed to update table order'
   );
 
-// Backend only needs tableId and paymentMethod — it re-calculates the total securely
+// Backend only needs tableId and paymentMethod (plus optional customerName) — it re-calculates the total securely
 export const finalizeTransaction = (
   tableId: number,
   paymentMethod: Transaction['paymentMethod'],
-  token: string
-): Promise<{ message: string; transaction: Record<string, unknown> }> =>
-  requestJson<{ message: string; transaction: Record<string, unknown> }>(
+  token: string,
+  customerName?: string
+): Promise<{ message: string; transaction: Record<string, unknown> }> => {
+  const trimmedName = typeof customerName === 'string' ? customerName.trim() : '';
+  return requestJson<{ message: string; transaction: Record<string, unknown> }>(
     '/transactions',
     {
       method: 'POST',
       headers: authJsonHeaders(token),
-      body: JSON.stringify({ tableId, paymentMethod }),
+      body: JSON.stringify({
+        tableId,
+        paymentMethod,
+        ...(trimmedName ? { customerName: trimmedName } : {}),
+      }),
     },
     'Failed to finalize transaction'
   );
+};
 
 // ── Staff Management ─────────────────────────────────────────
 export const fetchAllUsers = (token: string): Promise<AuthUserProfile[]> =>

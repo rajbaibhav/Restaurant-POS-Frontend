@@ -42,6 +42,7 @@ export interface Table {
 export interface Transaction {
   id: string;
   tableId: number;
+  customerName?: string;
   items: OrderItem[];
   subtotal: number;
   tax: number;

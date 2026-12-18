@@ -63,14 +63,23 @@ export const mapTable = (t: Record<string, unknown>): Table => ({
   ...(typeof t.label === 'string' && t.label ? { label: t.label } : {}),
 });
 
-export const mapTransaction = (tx: Record<string, unknown>): Transaction => ({
-  id: String(tx.receiptId || tx._id),
-  tableId: Number(tx.tableId),
-  items: extractOrderItems(tx.items),
-  subtotal: Number(tx.subtotal),
-  tax: 0,
-  serviceCharge: 0,
-  total: Number(tx.total),
-  timestamp: new Date(String(tx.createdAt)),
-  paymentMethod: tx.paymentMethod as Transaction['paymentMethod'],
-});
+export const resolveBillToName = (tableId: number, customerName?: string): string => {
+  const trimmed = typeof customerName === 'string' ? customerName.trim() : '';
+  return trimmed || `Table ${tableId}`;
+};
+
+export const mapTransaction = (tx: Record<string, unknown>): Transaction => {
+  const tableId = Number(tx.tableId);
+  return {
+    id: String(tx.receiptId || tx._id),
+    tableId,
+    customerName: resolveBillToName(tableId, typeof tx.customerName === 'string' ? tx.customerName : undefined),
+    items: extractOrderItems(tx.items),
+    subtotal: Number(tx.subtotal),
+    tax: 0,
+    serviceCharge: 0,
+    total: Number(tx.total),
+    timestamp: new Date(String(tx.createdAt)),
+    paymentMethod: tx.paymentMethod as Transaction['paymentMethod'],
+  };
+};
